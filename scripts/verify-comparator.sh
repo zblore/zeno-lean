@@ -7,10 +7,13 @@ set -euo pipefail
 # that judges comes from `lean-toolchain`, which Palomar requires to be
 # v4.35.0-rc2 or later.
 #
-# This is an extra check, not a copy of Palomar's verification. Palomar pins
-# its own con-ron revision, runs it separately from comparator, and can record
-# a supported "decline" where this script fails on any nonzero exit. For
-# Palomar's verdict, run .github/workflows/palomar-preflight.yml.
+# This is an extra check, not a copy of Palomar's verification. Palomar
+# registers the selected toolchain's bundled NanoDa in its own protected
+# comparator configuration, with Lean's kernel and NanoDa as the mandatory
+# checks, and only then replays con-ron (the bundled binary, or a
+# maintainer-pinned update) on the export; that replay can record a supported
+# "decline" where this script fails on any nonzero exit. For Palomar's verdict,
+# run .github/workflows/palomar-preflight.yml.
 repository_root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$repository_root"
 

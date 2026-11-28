@@ -17,8 +17,11 @@ Facchi and Pascazio, *J. Phys. A* 41 (2008) 493001, eqs. (27)–(33): for a proj
   `(P U(t/n) P)ⁿ → e^{−it PHP} P`  (`zeno_dynamics`),
 
 and a state `ψ` in the range of `P` is still found there after all `n` measurements with
-probability tending to `1` (`tendsto_survival`). In the rank-one case `P = ψψ†` this is the
-quantum Zeno effect, eq. (8): `|⟨ψ, U(t/n) ψ⟩|^{2n} → 1` (`quantum_zeno`).
+probability tending to `1` (`tendsto_survival`). For a state `ρ` with `PρP = ρ` and `tr ρ = 1`
+the probability `tr(Vₙ ρ Vₙᴴ)`, `Vₙ = (P U(t/n) P)ⁿ`, tends to `1` (`tendsto_survival_mixed`,
+eqs. (28) and (33)), and the normalized state tends to `e^{−it PHP} ρ e^{it PHP}`
+(`tendsto_zeno_state`, eqs. (27) and (32)). In the rank-one case `P = ψψ†` this is the quantum
+Zeno effect, eq. (8): `|⟨ψ, U(t/n) ψ⟩|^{2n} → 1` (`quantum_zeno`).
 
 `zeno_dynamics` is `zeno_limit` with `A = −itH`, in `Matrix ι ι ℂ` normed by the `L∞` operator
 norm. The norm is only a tool here: it induces the usual topology on matrices, and the statement
@@ -95,6 +98,58 @@ theorem tendsto_survival (P H : Matrix ι ι ℂ) (hP : P.IsHermitian) (hPP : Is
   have hlim : ∑ i, ‖((evol (P * H * P) t * P) *ᵥ ψ) i‖ ^ 2 = 1 := by
     rw [← mulVec_mulVec, hPψ, sum_norm_sq_evol_mulVec _ hPHP, hψ]
   rw [hlim] at h
+  exact h
+
+/-- The unnormalized state after the `n` measurements, `Vₙ ρ Vₙᴴ` with `Vₙ = (P U(t/n) P)ⁿ`,
+tends to `U_Z(t) ρ U_Z(t)ᴴ` with `U_Z(t) = e^{−it PHP}`, when `PρP = ρ`. -/
+theorem tendsto_zeno_conj (P H : Matrix ι ι ℂ) (hP : P.IsHermitian) (hPP : IsIdempotentElem P)
+    (ρ : Matrix ι ι ℂ) (hρ : P * ρ * P = ρ) (t : ℝ) :
+    Tendsto (fun n : ℕ => (P * evol H (t / n) * P) ^ n * ρ * ((P * evol H (t / n) * P) ^ n)ᴴ)
+      atTop (𝓝 (evol (P * H * P) t * ρ * (evol (P * H * P) t)ᴴ)) := by
+  have hc : Continuous fun M : Matrix ι ι ℂ => M * ρ * Mᴴ :=
+    (continuous_id.matrix_mul continuous_const).matrix_mul continuous_id.matrix_conjTranspose
+  have h := (hc.tendsto _).comp (zeno_dynamics P H hPP t)
+  have hlim : evol (P * H * P) t * P * ρ * (evol (P * H * P) t * P)ᴴ
+      = evol (P * H * P) t * ρ * (evol (P * H * P) t)ᴴ := by
+    rw [conjTranspose_mul, hP.eq,
+      show evol (P * H * P) t * P * ρ * (P * (evol (P * H * P) t)ᴴ)
+        = evol (P * H * P) t * (P * ρ * P) * (evol (P * H * P) t)ᴴ by
+          simp only [Matrix.mul_assoc], hρ]
+  rw [hlim] at h
+  exact h
+
+/-- **Survival for a mixed state** (Facchi–Pascazio eqs. (28) and (33)): for a state `ρ` with
+`PρP = ρ` and `tr ρ = 1` (for example a density matrix supported in the range of `P`), the
+probability `tr(Vₙ ρ Vₙᴴ)` of finding the system in the range of `P` at all `n` measurements
+tends to `tr(ρP) = 1`. -/
+theorem tendsto_survival_mixed (P H : Matrix ι ι ℂ) (hP : P.IsHermitian)
+    (hPP : IsIdempotentElem P) (hH : H.IsHermitian) (ρ : Matrix ι ι ℂ) (hρ : P * ρ * P = ρ)
+    (htr : ρ.trace = 1) (t : ℝ) :
+    Tendsto (fun n : ℕ =>
+        ((P * evol H (t / n) * P) ^ n * ρ * ((P * evol H (t / n) * P) ^ n)ᴴ).trace)
+      atTop (𝓝 1) := by
+  have h := (continuous_id.matrix_trace.tendsto _).comp (tendsto_zeno_conj P H hP hPP ρ hρ t)
+  have hPHP : (P * H * P).IsHermitian := by
+    simp [IsHermitian, Matrix.conjTranspose_mul, hP.eq, hH.eq, Matrix.mul_assoc]
+  have hlim : (evol (P * H * P) t * ρ * (evol (P * H * P) t)ᴴ).trace = 1 := by
+    rw [trace_mul_comm, ← Matrix.mul_assoc, conjTranspose_evol_mul_evol _ hPHP, Matrix.one_mul,
+      htr]
+  simp only [id] at h
+  rw [hlim] at h
+  exact h
+
+/-- **The state after Zeno dynamics** (Facchi–Pascazio eq. (32)): the normalized state after the
+`n` measurements, `Vₙ ρ Vₙᴴ / tr(Vₙ ρ Vₙᴴ)` (their eq. (27)), tends to `U_Z(t) ρ U_Z(t)ᴴ` with
+`U_Z(t) = e^{−it PHP}`. -/
+theorem tendsto_zeno_state (P H : Matrix ι ι ℂ) (hP : P.IsHermitian) (hPP : IsIdempotentElem P)
+    (hH : H.IsHermitian) (ρ : Matrix ι ι ℂ) (hρ : P * ρ * P = ρ) (htr : ρ.trace = 1) (t : ℝ) :
+    Tendsto (fun n : ℕ =>
+        ((P * evol H (t / n) * P) ^ n * ρ * ((P * evol H (t / n) * P) ^ n)ᴴ).trace⁻¹ •
+          ((P * evol H (t / n) * P) ^ n * ρ * ((P * evol H (t / n) * P) ^ n)ᴴ))
+      atTop (𝓝 (evol (P * H * P) t * ρ * (evol (P * H * P) t)ᴴ)) := by
+  have h := ((tendsto_survival_mixed P H hP hPP hH ρ hρ htr t).inv₀ one_ne_zero).smul
+    (tendsto_zeno_conj P H hP hPP ρ hρ t)
+  rw [inv_one, one_smul] at h
   exact h
 
 omit [DecidableEq ι] in

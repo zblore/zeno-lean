@@ -13,20 +13,28 @@ public import Zeno
 Direct checks of the definition, not using the theorems:
 
 * `evol_diagonal`: for a diagonal Hamiltonian, `evol H s` is the diagonal matrix of the phases
-  `e^{−isEᵢ}`, so the sign convention is `U(s) = e^{−isH}`.
+  `e^{−isEᵢ}`. This fixes the sign convention `U(s) = e^{−isH}`.
 * `qubit_overlap`: for a qubit with `H = σx` and `ψ = |0⟩` (Facchi–Pascazio eqs. (9)–(10),
-  with `Ω = 1`), `⟨ψ, U(s) ψ⟩ = cos s`, computed by diagonalizing `σx`.
+  with `Ω = 1`), `⟨ψ, U(s) ψ⟩ = cos s`, computed by diagonalizing `σx`. (Since `cos` is even,
+  this does not see the sign convention.)
 * `qubit_unwatched`: so without intermediate checks the qubit has left `|0⟩` completely at
   `t = π/2`: the survival probability after one check is `0`.
+* `zeno_limit_three_level_10`, `zeno_limit_three_level_20`: for three levels, the projection
+  `P3 = diag(1, 1, 0)` and a Hamiltonian `H3` coupling level `0` to levels `1` and `2`, with
+  `H3 P3 ≠ P3 H3` (`H3_P3_ne`) and `P3 H3 P3 = K3` (`corner3`), the Zeno limit `e^{−is K3} P3`
+  takes level `0` to level `1` with amplitude `−i sin s`, and never to level `2`. Computed by
+  diagonalizing `K3`.
 
 Instances of the theorems:
 
 * `qubit_zeno`: with `n` checks the survival probability is `cos²ⁿ(t/n)`, and it tends to `1`
   (Facchi–Pascazio eq. (11)), by `quantum_zeno` and `qubit_overlap`.
-* `skew_isIdempotentElem`, `skew_not_isHermitian`: `!![1, 1; 0, 0]` is an idempotent that is not
-  an orthogonal projection, and `zeno_dynamics` applies to it (`skew_zeno`).
-* `three_level_not_frozen`: for `P = diag(1, 1, 0)` and `H = diag(0, 1, 0)`, the Zeno limit
-  `e^{−iπ PHP} P = diag(1, −1, 0)` is not `P`: inside the range of `P` the system still evolves.
+* `skew_isIdempotentElem`, `skew_not_isHermitian`: `skew = !![1, 1; 0, 0]` is an idempotent that
+  is not an orthogonal projection; with `H = σx`, `skew H skew = skew` (`skew_corner`), so
+  `zeno_dynamics` gives the limit `e^{−it skew} skew` (`skew_zeno`).
+* `three_level_zeno`: `(P3 U(t/n) P3)ⁿ → e^{−it K3} P3`; `three_level_not_frozen`: at `t = π/2`
+  this limit is not `P3`, so inside the range of `P3` the system still evolves.
+* `three_level_mixed`: `tendsto_survival_mixed` for the mixed state `diag(1/2, 1/2, 0)`.
 
 The canary at the end confirms that the axiom audit catches `sorry`.
 -/
@@ -124,21 +132,140 @@ theorem skew_not_isHermitian : ¬ skew.IsHermitian := by
   have := congr_fun (congr_fun h 0) 1
   simp [skew] at this
 
+/-- Here `PHP = P`: `skew σx skew = skew`. -/
+theorem skew_corner : skew * σx * skew = skew := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [skew, σx, Matrix.mul_apply, Fin.sum_univ_two]
+
+/-- So `zeno_dynamics` gives `(skew U(t/n) skew)ⁿ → e^{−it skew} skew` (which is `e^{−it} skew`). -/
 theorem skew_zeno (t : ℝ) :
     Tendsto (fun n : ℕ => (skew * evol σx (t / n) * skew) ^ n) atTop
-      (𝓝 (evol (skew * σx * skew) t * skew)) :=
-  zeno_dynamics skew σx skew_isIdempotentElem t
+      (𝓝 (evol skew t * skew)) := by
+  have h := zeno_dynamics skew σx skew_isIdempotentElem t
+  rwa [skew_corner] at h
 
-/-- The Zeno limit is dynamics, not freezing: for `P = diag(1, 1, 0)` and `H = diag(0, 1, 0)`,
-`e^{−iπ PHP} P = diag(1, −1, 0) ≠ P`. -/
-theorem three_level_not_frozen :
-    evol (diagonal ![1, 1, 0] * diagonal ![0, 1, 0] * diagonal ![1, 1, 0]) Real.pi
-        * diagonal ![1, 1, 0] ≠ (diagonal ![1, 1, 0] : Matrix (Fin 3) (Fin 3) ℂ) := by
-  rw [diagonal_mul_diagonal, diagonal_mul_diagonal, evol_diagonal, diagonal_mul_diagonal]
+/-! ### Three levels, with `[H, P] ≠ 0` -/
+
+/-- The projection onto the first two of three levels. -/
+def P3 : Matrix (Fin 3) (Fin 3) ℂ := !![1, 0, 0; 0, 1, 0; 0, 0, 0]
+
+/-- A Hamiltonian coupling level `0` to level `1` (inside the range of `P3`) and to level `2`
+(outside it). -/
+def H3 : Matrix (Fin 3) (Fin 3) ℂ := !![0, 1, 1; 1, 0, 0; 1, 0, 0]
+
+/-- `P3 H3 P3`: only the coupling inside the range of `P3` is left. -/
+def K3 : Matrix (Fin 3) (Fin 3) ℂ := !![0, 1, 0; 1, 0, 0; 0, 0, 0]
+
+theorem H3_P3_ne : H3 * P3 ≠ P3 * H3 := by
   intro h
-  have := congr_fun (congr_fun h 1) 1
-  simp [Complex.exp_neg, Complex.exp_pi_mul_I] at this
-  norm_num at this
+  have := congr_fun (congr_fun h 2) 0
+  simp [H3, P3, Matrix.mul_apply, Fin.sum_univ_three] at this
+
+theorem corner3 : P3 * H3 * P3 = K3 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [P3, H3, K3, Matrix.mul_apply, Fin.sum_univ_three]
+
+/-- A matrix diagonalizing `K3`. -/
+def had3 : Matrix (Fin 3) (Fin 3) ℂ := !![1, 1, 0; 1, -1, 0; 0, 0, 1]
+
+theorem had3_inv : had3⁻¹ = !![1 / 2, 1 / 2, 0; 1 / 2, -1 / 2, 0; 0, 0, 1] := by
+  refine Matrix.inv_eq_left_inv ?_
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [had3, Matrix.mul_apply, Fin.sum_univ_three] <;> norm_num
+
+theorem isUnit_had3 : IsUnit had3 := by
+  rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_fin_three]
+  simp [had3]
+  norm_num
+
+theorem smul_K3 (c : ℂ) : c • K3 = had3⁻¹ * diagonal ![c, -c, 0] * had3 := by
+  rw [had3_inv, diagonal_fin_three]
+  simp only [had3, K3, Matrix.mul_fin_three]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp <;> ring
+
+theorem exp_vec_three (a b c : ℂ) :
+    (exp ![a, b, c] : Fin 3 → ℂ) = ![Complex.exp a, Complex.exp b, Complex.exp c] := by
+  ext i
+  fin_cases i <;> simp [Pi.coe_exp, Complex.exp_eq_exp_ℂ]
+
+theorem evol_K3 (s : ℝ) : evol K3 s = had3⁻¹ *
+    diagonal ![Complex.exp (-(s : ℂ) * Complex.I), Complex.exp ((s : ℂ) * Complex.I), 1] *
+      had3 := by
+  unfold evol
+  rw [smul_K3, exp_conj' _ _ isUnit_had3, exp_diagonal]
+  congr 2
+  rw [show (![-(s : ℂ) * Complex.I, -(-(s : ℂ) * Complex.I), 0] : Fin 3 → ℂ)
+      = ![-(s : ℂ) * Complex.I, (s : ℂ) * Complex.I, 0] by simp, exp_vec_three, Complex.exp_zero]
+
+/-- The Zeno limit `e^{−is K3} P3` moves level `0` to level `1`, with amplitude `−i sin s`. -/
+theorem zeno_limit_three_level_10 (s : ℝ) :
+    (evol K3 s * P3) 1 0 = -(Complex.I * Real.sin s) := by
+  rw [evol_K3, had3_inv, diagonal_fin_three]
+  simp only [had3, P3, Matrix.mul_fin_three]
+  simp
+  rw [Complex.sin]
+  simp only [neg_mul]
+  linear_combination (Complex.exp (-((s : ℂ) * Complex.I)) - Complex.exp ((s : ℂ) * Complex.I)) / 2
+    * Complex.I_sq
+
+/-- and never to level `2`, although `H3` couples level `0` to it. -/
+theorem zeno_limit_three_level_20 (s : ℝ) : (evol K3 s * P3) 2 0 = 0 := by
+  rw [evol_K3, had3_inv, diagonal_fin_three]
+  simp only [had3, P3, Matrix.mul_fin_three]
+  simp
+
+/-- The Zeno limit for `P3`, `H3`. -/
+theorem three_level_zeno (t : ℝ) :
+    Tendsto (fun n : ℕ => (P3 * evol H3 (t / n) * P3) ^ n) atTop (𝓝 (evol K3 t * P3)) := by
+  have hP : IsIdempotentElem P3 := by
+    rw [IsIdempotentElem]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [P3, Matrix.mul_apply, Fin.sum_univ_three]
+  have h := zeno_dynamics P3 H3 hP t
+  rwa [corner3] at h
+
+/-- The limit is dynamics, not freezing: at `t = π/2` it is not `P3`. -/
+theorem three_level_not_frozen : evol K3 (Real.pi / 2) * P3 ≠ P3 := by
+  intro h
+  have := congr_fun (congr_fun h 1) 0
+  rw [zeno_limit_three_level_10, Real.sin_pi_div_two] at this
+  simp [P3] at this
+
+theorem P3_isHermitian : P3.IsHermitian := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [P3]
+
+theorem H3_isHermitian : H3.IsHermitian := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [H3]
+
+/-- A mixed state in the range of `P3`. -/
+noncomputable def ρ3 : Matrix (Fin 3) (Fin 3) ℂ := !![1 / 2, 0, 0; 0, 1 / 2, 0; 0, 0, 0]
+
+/-- `tendsto_survival_mixed` applies to the mixed state `ρ3`: its hypotheses can be met. -/
+theorem three_level_mixed (t : ℝ) :
+    Tendsto (fun n : ℕ =>
+        ((P3 * evol H3 (t / n) * P3) ^ n * ρ3 * ((P3 * evol H3 (t / n) * P3) ^ n)ᴴ).trace)
+      atTop (𝓝 1) := by
+  have hP : IsIdempotentElem P3 := by
+    rw [IsIdempotentElem]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [P3, Matrix.mul_apply, Fin.sum_univ_three]
+  have hρ : P3 * ρ3 * P3 = ρ3 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [P3, ρ3, Matrix.mul_apply, Fin.sum_univ_three]
+  have htr : ρ3.trace = 1 := by
+    rw [Matrix.trace_fin_three]
+    simp [ρ3]
+    norm_num
+  exact tendsto_survival_mixed P3 H3 P3_isHermitian hP H3_isHermitian ρ3 hρ htr t
+
+/-! ### The canary, last -/
+
+/-- warning: declaration uses `sorry` -/
+#guard_msgs in
+theorem canary : False := sorry
 
 end Zeno.Control
 
@@ -153,18 +280,25 @@ end Zeno.Control
 #print axioms Zeno.Control.qubit_zeno
 
 /--
+info: 'Zeno.Control.zeno_limit_three_level_10' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms Zeno.Control.zeno_limit_three_level_10
+
+/--
 info: 'Zeno.Control.three_level_not_frozen' depends on axioms:
   [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms Zeno.Control.three_level_not_frozen
 
-/-! ### The canary, last -/
+/--
+info: 'Zeno.Control.three_level_mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms Zeno.Control.three_level_mixed
 
-/-- warning: declaration uses `sorry` -/
+/-- info: 'Zeno.Control.canary' depends on axioms: [sorryAx] -/
 #guard_msgs in
-theorem canary : False := sorry
-
-/-- info: 'canary' depends on axioms: [sorryAx] -/
-#guard_msgs in
-#print axioms canary
+#print axioms Zeno.Control.canary

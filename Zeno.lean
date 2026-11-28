@@ -9,3 +9,4 @@ public import Zeno.Basic
 public import Zeno.Limit
 public import Zeno.Defs
 public import Zeno.Matrix
+public import Zeno.Operator

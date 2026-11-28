@@ -6,11 +6,14 @@ Authors: Zayn Blore
 module
 
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
+public import Mathlib.Algebra.Star.StarProjection
 
 /-!
 # Definitions
 
-The time evolution of a finite-dimensional quantum system, as in `Challenge.lean`.
+The time evolution of a finite-dimensional quantum system, as in `Challenge.lean`. The imports are
+those of `Challenge.lean`, so that the statements elaborate with the same instances.
 -/
 
 @[expose] public section

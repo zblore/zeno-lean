@@ -6,6 +6,8 @@ Authors: Zayn Blore
 module
 
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
+public import Mathlib.Algebra.Star.StarProjection
 
 /-!
 # The quantum Zeno effect
@@ -21,20 +23,28 @@ rank-one case `P = ψψ†` this is the quantum Zeno effect: the probability `|�
 of finding the system in `ψ` at all `n` checks tends to `1` (eq. (8)).
 
 This is the bounded case. The theorem of B. Misra and E. C. G. Sudarshan, *J. Math. Phys.* 18
-(1977) 756, concerns unbounded Hamiltonians and is not formalized here.
+(1977) 756, allows unbounded Hamiltonians and is not formalized here.
 
 The statements:
 
-* `zeno_limit`: in any complete normed algebra over `ℝ` with `‖1‖ = 1`, for any idempotent `P`
-  and any `A`, `(P exp(A/n) P)ⁿ → exp(PAP) P`;
-* `norm_zeno_sub_le`: when also `‖P‖ ≤ 1`, the explicit rate
-  `‖(P exp(A/n) P)ⁿ − exp(PAP) P‖ ≤ 2‖A‖² e^{‖A‖} / n` for `n ≥ 1`;
+* `zeno_limit`: in any complete normed algebra over `ℝ` with a unit of norm `1`, for any
+  idempotent `P` and any `A`, `(P exp(A/n) P)ⁿ → exp(PAP) P`;
+* `norm_zeno_sub_le`: when also `‖P‖ ≤ 1`, the bound
+  `‖(P exp(A/n) P)ⁿ − exp(PAP) P‖ ≤ 2‖A‖² e^{‖A‖} / n` for `n ≥ 1` (the `O(1/n)` rate is known,
+  and is not in Facchi–Pascazio);
 * `zeno_dynamics`: for complex matrices, any Hamiltonian `H` and any idempotent `P`,
-  `(P U(t/n) P)ⁿ → e^{−it PHP} P`, with `U(s) = evol H s = exp(−isH)`;
+  `(P U(t/n) P)ⁿ → e^{−it PHP} P`, with `U(s) = evol H s = exp(−isH)` (eqs. (29)–(31));
 * `tendsto_survival`: for an orthogonal projection `P`, a Hermitian `H` and a unit vector `ψ` in
   the range of `P`, the probability `‖(P U(t/n) P)ⁿ ψ‖²` that `ψ` is found in the range of `P` at
   all `n` measurements tends to `1`;
-* `quantum_zeno`: for a Hermitian `H` and a unit vector `ψ`, `|⟨ψ, U(t/n) ψ⟩|^{2n} → 1`.
+* `tendsto_survival_mixed` and `tendsto_zeno_state`: the same for a state `ρ` with `PρP = ρ` and
+  `tr ρ = 1`: the probability `tr(Vₙ ρ Vₙᴴ)`, `Vₙ = (P U(t/n) P)ⁿ`, tends to `1` (eqs. (28),
+  (33)), and the normalized state `Vₙ ρ Vₙᴴ / tr(Vₙ ρ Vₙᴴ)` tends to `U_Z(t) ρ U_Z(t)ᴴ` with
+  `U_Z(t) = e^{−it PHP}` (eqs. (27), (32));
+* `quantum_zeno`: for a Hermitian `H` and a unit vector `ψ`, `|⟨ψ, U(t/n) ψ⟩|^{2n} → 1`;
+* `norm_zeno_operator_sub_le` and `tendsto_zeno_operator`: for a bounded `H` and an orthogonal
+  projection `P` on a nonzero complex Hilbert space `E`, `(P e^{−i(t/n)H} P)ⁿ → e^{−it PHP} P` in
+  operator norm, with the bound `2 (|t| ‖H‖)² e^{|t| ‖H‖} / n` (Section 5).
 
 Vectors are functions `ι → ℂ` on a finite type, `‖ψ‖² = ∑ᵢ ‖ψᵢ‖²` is written out, and
 `⟨ψ, v⟩ = star ψ ⬝ᵥ v`. Matrices carry Mathlib's usual (entrywise) topology; no matrix norm
@@ -96,6 +106,29 @@ theorem tendsto_survival (P H : Matrix ι ι ℂ) (hP : P.IsHermitian) (hPP : Is
     Tendsto (fun n : ℕ => ∑ i, ‖((P * evol H (t / n) * P) ^ n *ᵥ ψ) i‖ ^ 2) atTop (𝓝 1) := by
   sorry
 
+/-- **Survival for a mixed state** (Facchi–Pascazio eqs. (28) and (33)): for a state `ρ` with
+`PρP = ρ` and `tr ρ = 1` (for example a density matrix supported in the range of `P`), the
+probability `tr(Vₙ ρ Vₙᴴ)` of finding the system in the range of `P` at all `n` measurements
+tends to `tr(ρP) = 1`. -/
+theorem tendsto_survival_mixed (P H : Matrix ι ι ℂ) (hP : P.IsHermitian)
+    (hPP : IsIdempotentElem P) (hH : H.IsHermitian) (ρ : Matrix ι ι ℂ) (hρ : P * ρ * P = ρ)
+    (htr : ρ.trace = 1) (t : ℝ) :
+    Tendsto (fun n : ℕ =>
+        ((P * evol H (t / n) * P) ^ n * ρ * ((P * evol H (t / n) * P) ^ n)ᴴ).trace)
+      atTop (𝓝 1) := by
+  sorry
+
+/-- **The state after Zeno dynamics** (Facchi–Pascazio eq. (32)): the normalized state after the
+`n` measurements, `Vₙ ρ Vₙᴴ / tr(Vₙ ρ Vₙᴴ)` (their eq. (27)), tends to `U_Z(t) ρ U_Z(t)ᴴ` with
+`U_Z(t) = e^{−it PHP}`. -/
+theorem tendsto_zeno_state (P H : Matrix ι ι ℂ) (hP : P.IsHermitian) (hPP : IsIdempotentElem P)
+    (hH : H.IsHermitian) (ρ : Matrix ι ι ℂ) (hρ : P * ρ * P = ρ) (htr : ρ.trace = 1) (t : ℝ) :
+    Tendsto (fun n : ℕ =>
+        ((P * evol H (t / n) * P) ^ n * ρ * ((P * evol H (t / n) * P) ^ n)ᴴ).trace⁻¹ •
+          ((P * evol H (t / n) * P) ^ n * ρ * ((P * evol H (t / n) * P) ^ n)ᴴ))
+      atTop (𝓝 (evol (P * H * P) t * ρ * (evol (P * H * P) t)ᴴ)) := by
+  sorry
+
 /-- **The quantum Zeno effect** (Facchi–Pascazio eq. (8)): the probability that a system
 prepared in the unit vector `ψ`, checked `n` times during a time `t`, is found in `ψ` at every
 check is `|⟨ψ, U(t/n) ψ⟩|^{2n}`, and this tends to `1`. -/
@@ -103,5 +136,31 @@ theorem quantum_zeno (H : Matrix ι ι ℂ) (hH : H.IsHermitian) (ψ : ι → �
     (hψ : ∑ i, ‖ψ i‖ ^ 2 = 1) (t : ℝ) :
     Tendsto (fun n : ℕ => ‖star ψ ⬝ᵥ (evol H (t / n) *ᵥ ψ)‖ ^ (2 * n)) atTop (𝓝 1) := by
   sorry
+
+section Operator
+
+universe u
+
+variable {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
+  [Nontrivial E]
+
+/-- **Zeno dynamics for a bounded Hamiltonian, with a rate** (Facchi–Pascazio Section 5): for an
+orthogonal projection `P` and any bounded `H` on a nonzero complex Hilbert space,
+`‖(P e^{−i(t/n)H} P)ⁿ − e^{−it PHP} P‖ ≤ 2 (|t| ‖H‖)² e^{|t| ‖H‖} / n` for `n ≥ 1`. -/
+theorem norm_zeno_operator_sub_le (P H : E →L[ℂ] E) (hP : IsStarProjection P) (t : ℝ) (n : ℕ)
+    (hn : 1 ≤ n) :
+    ‖(P * exp ((-((t / n : ℝ) : ℂ) * Complex.I) • H) * P) ^ n
+        - exp ((-(t : ℂ) * Complex.I) • (P * H * P)) * P‖
+      ≤ 2 * (|t| * ‖H‖) ^ 2 * Real.exp (|t| * ‖H‖) / n := by
+  sorry
+
+/-- **Zeno dynamics for a bounded Hamiltonian** (Facchi–Pascazio Section 5, eq. (81)):
+`(P e^{−i(t/n)H} P)ⁿ → e^{−it PHP} P`. -/
+theorem tendsto_zeno_operator (P H : E →L[ℂ] E) (hP : IsStarProjection P) (t : ℝ) :
+    Tendsto (fun n : ℕ => (P * exp ((-((t / n : ℝ) : ℂ) * Complex.I) • H) * P) ^ n) atTop
+      (𝓝 (exp ((-(t : ℂ) * Complex.I) • (P * H * P)) * P)) := by
+  sorry
+
+end Operator
 
 end Zeno
