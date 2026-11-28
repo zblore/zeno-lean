@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Zeno.zeno_limit",
+    "Zeno.norm_zeno_sub_le",
+    "Zeno.zeno_dynamics",
+    "Zeno.tendsto_survival",
+    "Zeno.quantum_zeno"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

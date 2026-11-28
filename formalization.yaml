@@ -1,0 +1,191 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The quantum Zeno effect and quantum Zeno dynamics, bounded case"
+  description: >-
+    A machine-checked proof of the quantum Zeno effect and of quantum Zeno dynamics for bounded
+    generators, after Facchi and Pascazio (2008). In any complete normed algebra over R with
+    norm(1) = 1, for any idempotent P and any A, (P exp(A/n) P)^n -> exp(PAP) P; when also
+    norm(P) <= 1 there is the explicit rate norm((P exp(A/n) P)^n - exp(PAP) P) <=
+    2 norm(A)^2 e^norm(A) / n for n >= 1. For complex matrices, with U(s) = exp(-isH):
+    (P U(t/n) P)^n -> exp(-it PHP) P for any idempotent P; for an orthogonal projection P, a
+    Hermitian H and a unit vector psi with P psi = psi, the probability norm((P U(t/n) P)^n
+    psi)^2 that psi is found in the range of P at all n measurements tends to 1; and the quantum
+    Zeno effect |<psi, U(t/n) psi>|^(2n) -> 1. The proof compares X = P exp(A/n) P with
+    Y = P exp(B/n) P = exp(B/n) P for B = PAP: the first-order terms cancel, the one-step
+    difference is O(1/n^2), the powers X^k (k <= n) stay bounded for any idempotent because
+    X^(k+1) = P (1 + (exp(A/n) - 1) P)^(k+1), and telescoping gives O(1/n). Controls compute
+    the definition directly: for the qubit with H = sigma_x and psi = |0>, <psi, U(s) psi> =
+    cos s, derived by diagonalizing sigma_x.
+  authors:
+    - "Zayn Blore"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Zayn Blore"
+
+repository:
+  role: "substantive-development"
+
+classification:
+  arxiv: ["quant-ph", "math-ph", "math.FA"]
+  msc2020: ["81P15", "47D06", "46H30"]
+
+sources:
+  - title: "Quantum Zeno dynamics: mathematical and physical aspects"
+    authors:
+      - "P. Facchi"
+      - "S. Pascazio"
+    id: "https://doi.org/10.1088/1751-8113/41/49/493001"
+    type: "paper"
+    location: "J. Phys. A: Math. Theor. 41 (2008), no. 49, 493001; arXiv:0903.3297."
+    relationship: "formalizes"
+    note: >-
+      Source of the statements as formalized, read in the arXiv version. Eq. (8): the survival
+      probability after N checks of the initial state is p(t/N)^N -> 1. Eqs. (27)-(33): for a
+      projection P, V_N(t) = [P U(t/N) P]^N -> U_Z(t) = P exp(-i H_Z t) with H_Z = PHP, and the
+      probability of staying in the range of P tends to Tr[rho_0 P] = 1 for rho_0 = P rho_0 P.
+      Section 5, eqs. (76)-(81), Bounded Hamiltonians: the same limit for bounded H on any
+      Hilbert space, from U(t) = 1 - iHt + o(t). Eqs. (9)-(11), the qubit with H = Omega sigma_1,
+      are the controls. The bibliographic data were checked on Crossref.
+    author_endorsement: "not-contacted"
+  - title: "The Zeno's paradox in quantum theory"
+    authors:
+      - "B. Misra"
+      - "E. C. G. Sudarshan"
+    id: "https://doi.org/10.1063/1.523304"
+    type: "paper"
+    location: "J. Math. Phys. 18 (1977), no. 4, 756-763."
+    relationship: "background"
+    note: >-
+      The original paper, which named the effect. Not consulted directly. Its theorem concerns
+      unbounded Hamiltonians and assumes that the limit exists (Facchi and Pascazio, Section 10);
+      it is not formalized here. The bibliographic data were checked on Crossref.
+    author_endorsement: "n/a"
+  - title: "Optimal convergence rate in the quantum Zeno effect for open quantum systems in infinite dimensions"
+    authors:
+      - "T. Möbus"
+      - "C. Rouzé"
+    id: "https://doi.org/10.1007/s00023-022-01241-6"
+    type: "paper"
+    location: "Ann. Henri Poincaré 24 (2023), no. 5, 1617-1659; arXiv:2111.13911."
+    relationship: "background"
+    note: >-
+      Proves the optimal O(1/n) rate for the Zeno sequence of a contraction and a C_0-contraction
+      semigroup on a Banach space (from the abstract; the paper was not read in full). The rate in
+      norm_zeno_sub_le is therefore not new mathematics. The bibliographic data were checked on
+      Crossref.
+    author_endorsement: "n/a"
+  - title: "One bound to rule them all: from Adiabatic to Zeno"
+    authors:
+      - "D. Burgarth"
+      - "P. Facchi"
+      - "G. Gramegna"
+      - "K. Yuasa"
+    id: "https://doi.org/10.22331/q-2022-06-14-737"
+    type: "paper"
+    location: "Quantum 6 (2022), 737; arXiv:2111.08961."
+    relationship: "background"
+    note: >-
+      Derives product formulas relevant to Zeno control, with error bounds, from a universal bound
+      on unitary evolutions (from the abstract; the paper was not read in full). The bibliographic
+      data were checked on Crossref.
+    author_endorsement: "n/a"
+
+related_formalizations:
+  - id: "https://github.com/zblore/lie-trotter-lean/tree/24e7c036dbef3b6cfd33cff4ed05be7339519fde"
+    relationship: "adapts"
+    note: >-
+      Palomar PALOMAR-2026-10-29-000016, by the same author: the Lie-Trotter product formula in a
+      complete normed algebra over R. Three lemmas (norm_exp_le_exp_norm,
+      norm_exp_sub_one_sub_le, exp_pow_eq_exp_nsmul) are copied into Zeno/Basic.lean with their
+      proofs, so that this repository does not depend on it.
+  - id: "https://github.com/zblore/csd-lean4/blob/c577ff6af2290d7c4b8d0d108ecad87739f6c77e/CsdLean4/Empirical/CSD/QuantumZeno.lean"
+    relationship: "other"
+    note: >-
+      The author's earlier qubit toy inside the CSD project: H = sigma_x, with exp(-is sigma_x)
+      taken in closed form rather than derived from the matrix exponential. Not imported here.
+
+status:
+  scope: >-
+    Bounded generators in any complete normed algebra over R with norm(1) = 1 (so every complex
+    Banach algebra and the bounded operators on any Hilbert space), any idempotent P, and an
+    explicit rate when norm(P) <= 1; for complex matrices, Zeno dynamics for any idempotent and
+    any H, survival in the range of an orthogonal projection for Hermitian H and a unit vector,
+    and the quantum Zeno effect for a unit vector. Not covered: unbounded Hamiltonians and the
+    Misra-Sudarshan theorem; non-selective measurements; open systems and general quantum
+    operations; the inverse Zeno effect; sharp constants in the rate.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude Opus 5.5"]
+      framework: "Claude Code"
+  notes: >-
+    I drafted the Lean with Claude Code, on 28 November 2026. I chose the theorem and the
+    statements (any Banach algebra, any idempotent, the rate, and both physical forms), and I
+    checked the result.
+
+fidelity:
+  divergences: >-
+    Facchi and Pascazio state the limit for a projection P on a Hilbert space; here zeno_limit
+    holds for any idempotent element of a complete normed real algebra, and zeno_dynamics for any
+    idempotent complex matrix, which includes their case. Time enters through A = -itH and the
+    scalar (n : R)^-1; evol H s is exp((-(s : C) * I) . H). A pure state is a unit vector
+    psi : iota -> C, with the norm written out as the sum of |psi i|^2, and <psi, v> is
+    star psi . v. The probability of finding the state in the range of P at all n measurements
+    is norm((P U(t/n) P)^n psi)^2, the selective-measurement survival probability p_N(t) of
+    their eq. (28) for rho_0 = |psi><psi|. Matrices carry Mathlib's usual product topology; the
+    L-infinity operator norm is used only inside the proof.
+
+review:
+  status: "not yet reviewed"
+  reviewers: []
+  notes: >-
+    The proof development has no sorry, admit or native_decide; the sorry in Challenge.lean is
+    Comparator's placeholder, and audit/Control.lean has one deliberate sorry, placed last, to
+    show that the axiom audit catches it. audit/Axioms.lean enforces with #guard_msgs that all
+    five theorems use only propext, Classical.choice and Quot.sound. audit/Control.lean computes
+    the definition directly, without the theorems: evol of a diagonal Hamiltonian is the
+    diagonal matrix of phases exp(-is E_i); for H = sigma_x and psi = |0>, <psi, U(s) psi> =
+    cos s, so one check at t = pi/2 finds the qubit in |0> with probability 0. It also shows that
+    the qubit's survival probability cos(t/n)^(2n) tends to 1, that the non-orthogonal idempotent
+    [[1, 1], [0, 0]] is covered, and that the Zeno limit for P = diag(1, 1, 0), H = diag(0, 1, 0)
+    at t = pi is diag(1, -1, 0), not P. Lake's comparator was run locally on Windows, unsandboxed
+    (--inadvisably-no-sandbox, with explicit paths to the nanoda and con-ron binaries): the
+    statements match and con-ron, nanoda and Lean's kernel accept the proof. An unsandboxed run
+    is not the trusted check; Palomar's own sandboxed run is authoritative, and CI repeats it as
+    an extra check.
+
+alignment:
+  namespace: "Zeno"
+  statements:
+    - source: "Quantum Zeno dynamics for bounded Hamiltonians (Facchi-Pascazio, Section 5, eqs. (76)-(81)), in Banach-algebra form: (P exp(A/n) P)^n -> exp(PAP) P"
+      lean: "Zeno.zeno_limit"
+      module: "Solution"
+      status: "proved"
+    - source: "An explicit O(1/n) rate for the same limit when norm(P) <= 1 (uniformity on compact t intervals, Facchi-Pascazio after eq. (81))"
+      lean: "Zeno.norm_zeno_sub_le"
+      module: "Solution"
+      status: "proved"
+    - source: "Quantum Zeno dynamics (Facchi-Pascazio eqs. (29)-(31)): [P U(t/N) P]^N -> P exp(-i PHP t)"
+      lean: "Zeno.zeno_dynamics"
+      module: "Solution"
+      status: "proved"
+    - source: "The probability of remaining in the range of P tends to 1 (Facchi-Pascazio eq. (33)), for a pure state"
+      lean: "Zeno.tendsto_survival"
+      module: "Solution"
+      status: "proved"
+    - source: "The quantum Zeno effect (Facchi-Pascazio eq. (8)): p(t/N)^N -> 1"
+      lean: "Zeno.quantum_zeno"
+      module: "Solution"
+      status: "proved"
+
+acknowledgements: >-
+  Thanks to the authors of Lean 4 and Mathlib.
