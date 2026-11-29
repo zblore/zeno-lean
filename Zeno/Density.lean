@@ -15,7 +15,8 @@ The physical reading of `tendsto_survival_mixed` and `tendsto_zeno_state`. Those
 for any `ρ` with `PρP = ρ` and `tr ρ = 1`, and then `tr(Vₙ ρ Vₙᴴ)` is only a complex number. For
 a density matrix (`ρ` positive semidefinite) it is a probability: a real number in `[0, 1]` for
 every `n` (`tendsto_survival_density`). Each `Vₙ ρ Vₙᴴ` is positive semidefinite, and the limit
-`U_Z(t) ρ U_Z(t)ᴴ` is a density matrix (`tendsto_zeno_state_density`).
+`U_Z(t) ρ U_Z(t)ᴴ` is a density matrix (`tendsto_zeno_state_density`). Where the trace is
+positive, as for all large `n`, `Vₙ ρ Vₙᴴ / tr(Vₙ ρ Vₙᴴ)` is the state after the measurements.
 
 The bound `tr(Vₙ ρ Vₙᴴ) ≤ 1` comes from `‖Vₙ x‖ ≤ ‖x‖`: an orthogonal projection does not
 increase the norm, and `U(s)` preserves it. Then write `ρ = ∑ₖ vₖ vₖᴴ`.
@@ -106,7 +107,10 @@ theorem tendsto_survival_density (P H : Matrix ι ι ℂ) (hP : P.IsHermitian)
 /-- **The state after Zeno dynamics, for a density matrix** (Facchi–Pascazio eqs. (27) and (32)):
 for a density matrix `ρ` supported in the range of an orthogonal projection `P`, each
 unnormalized state `Vₙ ρ Vₙᴴ` is positive semidefinite, the limit `U_Z(t) ρ U_Z(t)ᴴ`,
-`U_Z(t) = e^{−it PHP}`, is a density matrix, and the normalized state tends to it. -/
+`U_Z(t) = e^{−it PHP}`, is a density matrix, and `Vₙ ρ Vₙᴴ / tr(Vₙ ρ Vₙᴴ)` tends to it. That
+quotient is the state after the `n` measurements when its trace is positive, as it is for all
+large `n`. When the trace is `0` the outcome has probability `0` and there is no state after it;
+Lean's convention `0⁻¹ = 0` then makes the quotient `0`. -/
 theorem tendsto_zeno_state_density (P H : Matrix ι ι ℂ) (hP : P.IsHermitian)
     (hPP : IsIdempotentElem P) (hH : H.IsHermitian) (ρ : Matrix ι ι ℂ) (hρ0 : ρ.PosSemidef)
     (hρ : P * ρ * P = ρ) (htr : ρ.trace = 1) (t : ℝ) :

@@ -20,8 +20,9 @@ and a state `ψ` in the range of `P` is still found there after all `n` measurem
 probability tending to `1` (`tendsto_survival`). For any matrix `ρ` with `PρP = ρ` and
 `tr ρ = 1`, positive or not, the trace `tr(Vₙ ρ Vₙᴴ)`, `Vₙ = (P U(t/n) P)ⁿ`, tends to `1`
 (`tendsto_survival_mixed`, eqs. (28) and (33)), and `Vₙ ρ Vₙᴴ / tr(Vₙ ρ Vₙᴴ)` tends to
-`e^{−it PHP} ρ e^{it PHP}` (`tendsto_zeno_state`, eqs. (27) and (32)). For a density matrix these
-are the survival probability and the state; that is `Zeno.Density`. In the rank-one case
+`e^{−it PHP} ρ e^{it PHP}` (`tendsto_zeno_state`, eqs. (27) and (32)). For a density matrix the
+trace is the survival probability, and the quotient is the state after the measurements whenever
+the trace is positive; that is `Zeno.Density`. In the rank-one case
 `P = ψψ†` this is the quantum Zeno effect, eq. (8): `|⟨ψ, U(t/n) ψ⟩|^{2n} → 1` (`quantum_zeno`).
 
 `zeno_dynamics` is `zeno_limit` with `A = −itH`, in `Matrix ι ι ℂ` normed by the `L∞` operator
@@ -52,8 +53,9 @@ theorem evol_corner (P H : Matrix ι ι ℂ) (t : ℝ) :
   rw [mul_smul_comm, smul_mul_assoc]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- **Quantum Zeno dynamics** (Facchi–Pascazio eqs. (27)–(33)): for any idempotent `P`,
-`(P U(t/n) P)ⁿ → e^{−it PHP} P`. -/
+/-- **Quantum Zeno dynamics** (Facchi–Pascazio eqs. (29)–(31)), as a product formula: for any
+idempotent matrix `P` and any matrix `H`, `(P U(t/n) P)ⁿ → e^{−it PHP} P`. The physical case is
+a Hermitian `H` and an orthogonal projection `P`. -/
 theorem zeno_dynamics (P H : Matrix ι ι ℂ) (hP : IsIdempotentElem P) (t : ℝ) :
     Tendsto (fun n : ℕ => (P * evol H (t / n) * P) ^ n) atTop (𝓝 (evol (P * H * P) t * P)) := by
   rcases isEmpty_or_nonempty ι with hι | hι
@@ -101,8 +103,9 @@ theorem tendsto_survival (P H : Matrix ι ι ℂ) (hP : P.IsHermitian) (hPP : Is
   rw [hlim] at h
   exact h
 
-/-- The unnormalized state after the `n` measurements, `Vₙ ρ Vₙᴴ` with `Vₙ = (P U(t/n) P)ⁿ`,
-tends to `U_Z(t) ρ U_Z(t)ᴴ` with `U_Z(t) = e^{−it PHP}`, when `PρP = ρ`. -/
+/-- The conjugated matrix `Vₙ ρ Vₙᴴ`, `Vₙ = (P U(t/n) P)ⁿ`, tends to `U_Z(t) ρ U_Z(t)ᴴ` with
+`U_Z(t) = e^{−it PHP}`, when `PρP = ρ`. For a density matrix `ρ` it is the unnormalized state
+after the `n` measurements. -/
 theorem tendsto_zeno_conj (P H : Matrix ι ι ℂ) (hP : P.IsHermitian) (hPP : IsIdempotentElem P)
     (ρ : Matrix ι ι ℂ) (hρ : P * ρ * P = ρ) (t : ℝ) :
     Tendsto (fun n : ℕ => (P * evol H (t / n) * P) ^ n * ρ * ((P * evol H (t / n) * P) ^ n)ᴴ)
@@ -143,7 +146,8 @@ theorem tendsto_survival_mixed (P H : Matrix ι ι ℂ) (hP : P.IsHermitian)
 /-- **The normalized limit, algebraic form** (Facchi–Pascazio eqs. (27) and (32)): for any matrix
 `ρ` with `PρP = ρ` and `tr ρ = 1`, `Vₙ ρ Vₙᴴ / tr(Vₙ ρ Vₙᴴ)` tends to `U_Z(t) ρ U_Z(t)ᴴ` with
 `U_Z(t) = e^{−it PHP}`. Without positivity these matrices need not be states. For a density
-matrix they are; see `tendsto_zeno_state_density`. -/
+matrix the quotient is the state after the `n` measurements whenever its trace is positive,
+which holds for all large `n`; see `tendsto_zeno_state_density`. -/
 theorem tendsto_zeno_state (P H : Matrix ι ι ℂ) (hP : P.IsHermitian) (hPP : IsIdempotentElem P)
     (hH : H.IsHermitian) (ρ : Matrix ι ι ℂ) (hρ : P * ρ * P = ρ) (htr : ρ.trace = 1) (t : ℝ) :
     Tendsto (fun n : ℕ =>

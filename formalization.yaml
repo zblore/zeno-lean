@@ -168,8 +168,9 @@ status:
   scope: >-
     Bounded generators in any complete normed algebra over R with a unit of norm 1 (so every
     unital complex Banach algebra whose unit has norm 1, including the bounded operators on any
-    nonzero Hilbert space), any idempotent P, and an explicit bound when norm(P) <= 1; bounded
-    Hamiltonians and orthogonal projections on a nonzero complex Hilbert space, with the bound;
+    nonzero Hilbert space), any idempotent P, and an explicit bound when norm(P) <= 1; any bounded
+    H (so bounded Hamiltonians) and orthogonal projections on a nonzero complex Hilbert space,
+    with the bound;
     for complex matrices, Zeno dynamics for any idempotent and any H, and, for an orthogonal
     projection and a Hermitian H, survival for unit vectors and for density matrices
     rho = P rho P, the limit state, the plain trace limits for any rho = P rho P of trace 1, and
@@ -221,7 +222,7 @@ fidelity:
 review:
   status: "agent-reviewed"
   reviewers:
-    - "OpenAI gpt-6-astra (AI-model review commissioned by the author, 28 November 2026)"
+    - "OpenAI gpt-6-astra (AI-model review commissioned by the author, 28 November 2026; review of the fix, 29 November 2026)"
     - "Claude Opus 5.5 (AI-model review commissioned by the author, 28 November 2026)"
   notes: >-
     The proof development has no sorry, admit or native_decide; the sorry in Challenge.lean is
@@ -252,12 +253,20 @@ review:
     scope wording now says the unit has norm 1; the mixed-state survival, the limit state and
     the Section 5 operator form were added; the closer literature (Möbus-Wolf, Becker-Datta-
     Salzmann, Burgarth et al. 2020) is cited; a three-level control with [H, P] != 0 was added;
-    and wording fixes. Those fixes were not reviewed again. A first Palomar submission, of commit
-    61becba, was withdrawn on 29 November 2026 after Palomar's automated review found that the
+    and wording fixes. Those fixes were not reviewed again before the first Palomar submission, of commit
+    61becba, which was withdrawn on 29 November 2026 after Palomar's automated review found that the
     prose called tr(V_n rho V_n^H) a probability, and the limit a state, for every rho with
     P rho P = rho and trace 1, although the Lean assumed no positivity. This version separates
     the plain trace statements from the physical ones and adds tendsto_survival_density and
-    tendsto_zeno_state_density, for density matrices. The reviews are not published.
+    tendsto_zeno_state_density, for density matrices. OpenAI gpt-6-astra reviewed that fix on
+    29 November 2026, asked in particular to find inputs that meet the Lean hypotheses but
+    contradict the prose for all eleven statements. It found no counterexample to a Lean
+    conclusion and judged the density proofs sound; it found prose points, all fixed: the
+    normalized matrix is a state only when its trace is positive (at trace 0 Lean's 0^-1 = 0
+    makes it 0); "state" had still been used for arbitrary rho in two places; the general
+    product formulas are now described as such, physical for Hermitian H and orthogonal P;
+    "every physical statement of Section 3" was narrowed to eqs. (27)-(33); and the opening
+    sentence no longer suggests a finite-n guarantee. The reviews are not published.
 
 alignment:
   namespace: "Zeno"
@@ -270,15 +279,15 @@ alignment:
       lean: "Zeno.norm_zeno_sub_le"
       module: "Solution"
       status: "proved"
-    - source: "Zeno dynamics for a bounded Hamiltonian on a Hilbert space (Facchi-Pascazio, Section 5, eq. (81)), with an explicit O(1/n) bound"
+    - source: "Zeno dynamics on a Hilbert space (Facchi-Pascazio, Section 5, eq. (81), for a bounded self-adjoint H), with an explicit O(1/n) bound; the theorem holds for any bounded H"
       lean: "Zeno.norm_zeno_operator_sub_le"
       module: "Solution"
       status: "proved"
-    - source: "Zeno dynamics for a bounded Hamiltonian on a Hilbert space (Facchi-Pascazio, Section 5, eq. (81)): [P U(t/N) P]^N -> P exp(-i PHP t)"
+    - source: "Zeno dynamics on a Hilbert space (Facchi-Pascazio, Section 5, eq. (81), for a bounded self-adjoint H): [P U(t/N) P]^N -> P exp(-i PHP t); the theorem holds for any bounded H"
       lean: "Zeno.tendsto_zeno_operator"
       module: "Solution"
       status: "proved"
-    - source: "Quantum Zeno dynamics (Facchi-Pascazio eqs. (29)-(31)): [P U(t/N) P]^N -> P exp(-i PHP t)"
+    - source: "Quantum Zeno dynamics (Facchi-Pascazio eqs. (29)-(31)): [P U(t/N) P]^N -> P exp(-i PHP t), as a product formula for any idempotent matrix P and any matrix H (physical for Hermitian H and orthogonal P)"
       lean: "Zeno.zeno_dynamics"
       module: "Solution"
       status: "proved"
@@ -298,7 +307,7 @@ alignment:
       lean: "Zeno.tendsto_survival_density"
       module: "Solution"
       status: "proved"
-    - source: "The state after the measurements is positive semidefinite and tends to the density matrix U_Z(t) rho_0 U_Z(t)^dagger (Facchi-Pascazio eqs. (27), (32)), for a density matrix rho_0 = P rho_0 P"
+    - source: "For a density matrix rho_0 = P rho_0 P: V_N rho_0 V_N^dagger is positive semidefinite, the limit U_Z(t) rho_0 U_Z(t)^dagger is a density matrix, and V_N rho_0 V_N^dagger / p_N(t) tends to it (Facchi-Pascazio eqs. (27), (32)); the quotient is the state after the measurements when p_N(t) > 0, as for all large N"
       lean: "Zeno.tendsto_zeno_state_density"
       module: "Solution"
       status: "proved"

@@ -13,13 +13,14 @@ public import Mathlib.Algebra.Star.StarProjection
 # Quantum Zeno dynamics for bounded operators
 
 Facchi and Pascazio, *J. Phys. A* 41 (2008) 493001, Section 5, eqs. (76)–(81): for a bounded
-Hamiltonian `H` on a Hilbert space `E` and an orthogonal projection `P`,
+self-adjoint Hamiltonian `H` on a Hilbert space `E` and an orthogonal projection `P`,
 
   `(P e^{−i(t/n)H} P)ⁿ → e^{−it PHP} P`,
 
 uniformly for `t` in compact intervals. Here with the explicit bound
 `2 (|t| ‖H‖)² e^{|t| ‖H‖} / n` (`norm_zeno_operator_sub_le`), from `norm_zeno_sub_le` in the
-algebra `E →L[ℂ] E`, where an orthogonal projection has norm at most `1`.
+algebra `E →L[ℂ] E`, where an orthogonal projection has norm at most `1`. The theorems hold for
+any bounded `H`; self-adjointness is not used.
 -/
 
 @[expose] public section
@@ -51,8 +52,9 @@ theorem smul_div_eq (H : E →L[ℂ] E) (t : ℝ) (n : ℕ) :
   push_cast
   ring
 
-/-- **Zeno dynamics for a bounded Hamiltonian, with a rate** (Facchi–Pascazio Section 5): for an
-orthogonal projection `P` and any bounded `H` on a nonzero complex Hilbert space,
+/-- **Zeno dynamics for a bounded generator, with a rate** (Facchi–Pascazio Section 5, where `H`
+is a bounded self-adjoint Hamiltonian): for an orthogonal projection `P` and any bounded `H` on a
+nonzero complex Hilbert space,
 `‖(P e^{−i(t/n)H} P)ⁿ − e^{−it PHP} P‖ ≤ 2 (|t| ‖H‖)² e^{|t| ‖H‖} / n` for `n ≥ 1`. -/
 theorem norm_zeno_operator_sub_le (P H : E →L[ℂ] E) (hP : IsStarProjection P) (t : ℝ) (n : ℕ)
     (hn : 1 ≤ n) :
@@ -68,7 +70,8 @@ theorem norm_zeno_operator_sub_le (P H : E →L[ℂ] E) (hP : IsStarProjection P
   rw [mul_smul_comm, smul_mul_assoc, hnorm] at h
   exact h
 
-/-- **Zeno dynamics for a bounded Hamiltonian** (Facchi–Pascazio Section 5, eq. (81)):
+/-- **Zeno dynamics for a bounded generator** (Facchi–Pascazio Section 5, eq. (81), where `H` is
+self-adjoint): for an orthogonal projection `P` and any bounded `H`,
 `(P e^{−i(t/n)H} P)ⁿ → e^{−it PHP} P`. -/
 theorem tendsto_zeno_operator (P H : E →L[ℂ] E) (hP : IsStarProjection P) (t : ℝ) :
     Tendsto (fun n : ℕ => (P * exp ((-((t / n : ℝ) : ℂ) * Complex.I) • H) * P) ^ n) atTop

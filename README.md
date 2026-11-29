@@ -4,13 +4,13 @@
 
   `(P U(t/n) P)ⁿ → e^{−it PHP} P`  as `n → ∞`.
 
-Measuring often enough stops a quantum system from leaving the measured subspace. Inside it the system still evolves, under the projected Hamiltonian `PHP`. In the rank-one case `P = ψψ†` this is the quantum Zeno effect, "a watched pot never boils": the probability `|⟨ψ, U(t/n) ψ⟩|^{2n}` of finding the system in `ψ` at every one of `n` checks tends to `1` (eq. (8)).
+The more often a quantum system is measured, the closer to `1` is the probability that it is found in the measured subspace every time; in the limit of continuous measurement it never leaves. Inside the subspace the system still evolves, under the projected Hamiltonian `PHP`. In the rank-one case `P = ψψ†` this is the quantum Zeno effect, "a watched pot never boils": the probability `|⟨ψ, U(t/n) ψ⟩|^{2n}` of finding the system in `ψ` at every one of `n` checks tends to `1` (eq. (8)).
 
 This repository proves it in Lean 4 with Mathlib:
 
 - as a product formula in any complete normed algebra with a unit of norm `1`, for any idempotent `P`, with an explicit `O(1/n)` bound when `‖P‖ ≤ 1`;
-- for bounded Hamiltonians on a nonzero complex Hilbert space, as Facchi and Pascazio state it in Section 5;
-- for finite-dimensional systems in all the physical forms of Section 3: the Zeno dynamics, the survival probability for pure states and for density matrices, the state after the measurements, and the quantum Zeno effect itself. The mixed-state limits are also proved as plain trace statements for any matrix `ρ` with `PρP = ρ` and `tr ρ = 1`, without positivity; those make no claim about probabilities.
+- for any bounded operator `H` on a nonzero complex Hilbert space, which includes the bounded self-adjoint Hamiltonians of Facchi and Pascazio's Section 5;
+- for finite-dimensional systems with selective projective measurements, in the forms of Section 3, eqs. (27)–(33): the Zeno dynamics, the survival probability for pure states and for density matrices, and the state after the measurements; and the quantum Zeno effect itself, eq. (8). The mixed-state limits are also proved as plain trace statements for any matrix `ρ` with `PρP = ρ` and `tr ρ = 1`, without positivity; those make no claim about probabilities.
 
 This is the bounded case. The theorem of B. Misra and E. C. G. Sudarshan ("The Zeno's paradox in quantum theory", *J. Math. Phys.* 18 (1977) 756–763) allows unbounded Hamiltonians, and it assumes that the limit exists (Facchi–Pascazio, Section 10). It is not formalized here.
 
@@ -96,16 +96,16 @@ theorem Zeno.quantum_zeno (H : Matrix ι ι ℂ) (hH : H.IsHermitian) (ψ : ι �
 
 - `zeno_limit` is the product formula behind the rest. `A` is any element and `P` any idempotent, not necessarily an orthogonal projection, and no bound on `‖P‖` is assumed.
 - `norm_zeno_sub_le` is an explicit bound when `‖P‖ ≤ 1` (for example an orthogonal projection in a C*-algebra). It is not in Facchi and Pascazio, who state uniform convergence for `t` in compact intervals after eq. (81); the bound gives that, since `‖A‖ = |t| ‖H‖` for `A = −itH`. The `O(1/n)` rate is known (see Related work), and the constant is not claimed to be sharp.
-- `norm_zeno_operator_sub_le` and `tendsto_zeno_operator` are Section 5 as stated, for bounded operators on a Hilbert space, from the two theorems above. An orthogonal projection has norm at most `1`.
-- `zeno_dynamics` is eqs. (29)–(31), for any idempotent matrix `P` and any matrix `H`. Matrices carry Mathlib's usual topology; no matrix norm appears in the statement.
+- `norm_zeno_operator_sub_le` and `tendsto_zeno_operator` are Section 5 on a Hilbert space, from the two theorems above. Facchi and Pascazio take `H` bounded and self-adjoint, the physical case; the theorems hold for any bounded `H`. An orthogonal projection has norm at most `1`.
+- `zeno_dynamics` is eqs. (29)–(31), for any idempotent matrix `P` and any matrix `H`; the physical case is a Hermitian `H` and an orthogonal `P`. Matrices carry Mathlib's usual topology; no matrix norm appears in the statement.
 - `tendsto_survival` is eqs. (28) and (33) for a pure state: `‖Vₙ ψ‖²` is the probability that a state `ψ` in the range of the orthogonal projection `P` is found there at all `n` measurements, and it tends to `1`.
-- `tendsto_survival_mixed` and `tendsto_zeno_state` are the plain trace forms of eqs. (28), (33), (27) and (32). They hold for any matrix `ρ` with `PρP = ρ` and `tr ρ = 1`, positive or not: `tr(Vₙ ρ Vₙᴴ)` tends to `1`, and `Vₙ ρ Vₙᴴ / tr(Vₙ ρ Vₙᴴ)` tends to `U_Z(t) ρ U_Z(t)ᴴ`, `U_Z(t) = e^{−it PHP}`. Without positivity the trace is only a complex number, not a probability: for `P = diag(1, 1, 0)`, `ρ = diag(2, −1, 0)` and a Hamiltonian coupling only levels `0` and `2`, at `n = 1` and `t = π/2` it is `−1`. So these two make no physical claim on their own.
-- `tendsto_survival_density` and `tendsto_zeno_state_density` are the physical statements, for a density matrix `ρ` (`ρ.PosSemidef`, `PρP = ρ`, `tr ρ = 1`). Then `tr(Vₙ ρ Vₙᴴ)` is the probability that the system is found in the range of `P` at all `n` measurements. The theorem proves it is a real number in `[0, 1]` for every `n` (for a complex `z`, `0 ≤ z` and `z ≤ 1` in Mathlib's `ComplexOrder` say that `z` is real and in that interval) and that it tends to `1`. Each unnormalized state `Vₙ ρ Vₙᴴ` is positive semidefinite, the limit `U_Z(t) ρ U_Z(t)ᴴ` is a density matrix, and the normalized state tends to it.
+- `tendsto_survival_mixed` and `tendsto_zeno_state` are the plain trace forms of eqs. (28), (33), (27) and (32). They hold for any matrix `ρ` with `PρP = ρ` and `tr ρ = 1`, positive or not: `tr(Vₙ ρ Vₙᴴ)` tends to `1`, and `Vₙ ρ Vₙᴴ / tr(Vₙ ρ Vₙᴴ)` tends to `U_Z(t) ρ U_Z(t)ᴴ`, `U_Z(t) = e^{−it PHP}`. Without positivity the trace is only a complex number, not a probability: for `P = diag(1, 1, 0)`, `ρ = diag(2, −1, 0)` and `H = !![0, 0, 1; 0, 0, 0; 1, 0, 0]`, at `n = 1` and `t = π/2` it is `−1` (then `U(π/2)` swaps levels `0` and `2` up to a phase, and `V₁ = diag(0, 1, 0)`). So these two make no physical claim on their own.
+- `tendsto_survival_density` and `tendsto_zeno_state_density` are the physical statements, for a density matrix `ρ` (`ρ.PosSemidef`, `PρP = ρ`, `tr ρ = 1`). Then `tr(Vₙ ρ Vₙᴴ)` is the probability that the system is found in the range of `P` at all `n` measurements. The theorem proves it is a real number in `[0, 1]` for every `n` (for a complex `z`, `0 ≤ z` and `z ≤ 1` in Mathlib's `ComplexOrder` say that `z` is real and in that interval) and that it tends to `1`. Each unnormalized state `Vₙ ρ Vₙᴴ` is positive semidefinite, the limit `U_Z(t) ρ U_Z(t)ᴴ` is a density matrix, and `Vₙ ρ Vₙᴴ / tr(Vₙ ρ Vₙᴴ)` tends to it. That quotient is the state after the `n` measurements when its trace is positive, as it is for all large `n`. When the trace is `0` the outcome has probability `0` and there is no state after it; Lean's convention `0⁻¹ = 0` then makes the quotient `0`. (For example `P = ρ = diag(1, 0)`, `H = σx`, `t = π/2`, `n = 1`: then `V₁ = 0`.)
 - `quantum_zeno` is eq. (8): the probability that `ψ` survives `n` checks tends to `1`.
 
 ## Why it is of interest
 
-The quantum Zeno effect is a named, classical result of quantum theory, from Misra and Sudarshan (1977), and Zeno dynamics is the basis of Zeno-based quantum control. As far as I could find (see Related work), it has no earlier machine-checked proof in general form. The mathematics of the bounded case is elementary (Facchi and Pascazio call it "very easy"), and the `O(1/n)` rate is known; what this entry adds is a complete, checked statement of the bounded theory: the product formula for any idempotent, so also for the non-orthogonal spectral projections that arise for general quantum operations; the operator form on Hilbert space with an explicit rate; and every physical statement of Facchi and Pascazio's Section 3, for pure states and density matrices.
+The quantum Zeno effect is a named, classical result of quantum theory, from Misra and Sudarshan (1977), and Zeno dynamics is the basis of Zeno-based quantum control. As far as I could find (see Related work), it has no earlier machine-checked proof in general form. The mathematics of the bounded case is elementary (Facchi and Pascazio call it "very easy"), and the `O(1/n)` rate is known; what this entry adds is a checked statement of the bounded theory: the product formula for any idempotent, so also for the non-orthogonal spectral projections that arise for general quantum operations; the operator form on Hilbert space with an explicit rate; and the selective-measurement statements of Facchi and Pascazio's Section 3 (eqs. (27)–(33)), for pure states and density matrices. It is a formalization of known mathematics, not a new theorem or rate.
 
 ## The proof
 
@@ -116,7 +116,7 @@ The quantum Zeno effect is a named, classical result of quantum theory, from Mis
 5. **The bound.** When `‖P‖ ≤ 1`, every step factor has norm at most `e^{‖A‖/n}`, and the telescoping gives `n · e^{‖A‖(n−1)/n} · 2(‖A‖/n)² e^{‖A‖/n} = 2‖A‖² e^{‖A‖}/n`.
 6. **Operators** (`Zeno/Operator.lean`). In `E →L[ℂ] E`, `‖P‖² = ‖P*P‖ = ‖P‖` for an orthogonal projection, so `‖P‖ ≤ 1`; then steps 2–5 with `A = −itH`.
 7. **Matrices** (`Zeno/Matrix.lean`). `zeno_limit` with `A = −itH`, using Mathlib's L∞ operator norm on matrices. The norm only enters the proof; it induces the usual topology.
-8. **Survival and the state.** The limit vector is `e^{−it PHP} ψ`, because `Pψ = ψ`, and the limit state is `e^{−it PHP} ρ e^{it PHP}`, because `PρP = ρ` and `P` is Hermitian. `PHP` is Hermitian, so `e^{−it PHP}` is unitary and the limit trace is `1`. Then continuity, and division by a trace that tends to `1`.
+8. **Survival and the state.** The limit vector is `e^{−it PHP} ψ`, because `Pψ = ψ`, and the limit matrix is `e^{−it PHP} ρ e^{it PHP}`, because `PρP = ρ` and `P` is Hermitian. `PHP` is Hermitian, so `e^{−it PHP}` is unitary and the limit trace is `1`. Then continuity, and division by a trace that tends to `1`.
 9. **Density matrices** (`Zeno/Density.lean`). Write `ρ = ∑ₖ vₖ vₖᴴ`. Then `tr(Vₙ ρ Vₙᴴ) = ∑ₖ ‖Vₙ vₖ‖²`. An orthogonal projection does not increase the norm and `U(s)` preserves it, so this lies between `0` and `∑ₖ ‖vₖ‖² = tr ρ = 1`. Conjugation keeps a matrix positive semidefinite.
 10. **The Zeno effect.** Take `P = ψψ†`. Then `(P U P)ⁿ ψ = ⟨ψ, Uψ⟩ⁿ ψ`, so the survival probability `‖Vₙ ψ‖²` of step 8 is `|⟨ψ, U(t/n) ψ⟩|^{2n}`.
 
@@ -145,9 +145,9 @@ The quantum Zeno effect is a named, classical result of quantum theory, from Mis
 
 ## Scope
 
-Covered: bounded generators in any complete normed algebra over `ℝ` with a unit of norm `1` (so every unital complex Banach algebra whose unit has norm `1`, including the bounded operators on any nonzero Hilbert space); any idempotent `P`; an explicit bound when `‖P‖ ≤ 1`; bounded Hamiltonians and orthogonal projections on a nonzero complex Hilbert space; finite-dimensional systems with Hermitian Hamiltonians, pure states and density matrices (and the plain trace limits for any `ρ` with `PρP = ρ` and `tr ρ = 1`), and selective projective measurements.
+Covered: bounded generators in any complete normed algebra over `ℝ` with a unit of norm `1` (so every unital complex Banach algebra whose unit has norm `1`, including the bounded operators on any nonzero Hilbert space); any idempotent `P`; an explicit bound when `‖P‖ ≤ 1`; any bounded `H` (so bounded Hamiltonians) and orthogonal projections on a nonzero complex Hilbert space; finite-dimensional systems with Hermitian Hamiltonians, pure states and density matrices (and the plain trace limits for any `ρ` with `PρP = ρ` and `tr ρ = 1`), and selective projective measurements.
 
-Not covered: unbounded Hamiltonians and the Misra–Sudarshan theorem; non-selective measurements; open systems and general quantum operations; the inverse Zeno effect; sharp constants in the bound; the survival probability and limit state on infinite-dimensional Hilbert spaces (only the operator limit is stated there).
+Not covered: unbounded Hamiltonians and the Misra–Sudarshan theorem; non-selective measurements (Facchi–Pascazio eqs. (25)–(26)); open systems and general quantum operations; the inverse Zeno effect; sharp constants in the bound; the survival probability and limit state on infinite-dimensional Hilbert spaces (only the operator limit is stated there).
 
 ## Related work
 
@@ -192,7 +192,7 @@ ruby scripts/validate-formalization.rb
 
 ## How it was made
 
-I drafted the Lean with Claude Code. Two AI models reviewed an earlier commit before submission; `formalization.yaml` lists what changed afterwards.
+I drafted the Lean with Claude Code. Two AI models reviewed an earlier commit, and one of them reviewed the changes since; see `formalization.yaml`.
 
 ## Licence
 
