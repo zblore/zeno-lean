@@ -4,7 +4,7 @@
 
   `(P U(t/n) P)ⁿ → e^{−it PHP} P`  as `n → ∞`.
 
-The more often a quantum system is measured, the closer to `1` is the probability that it is found in the measured subspace every time; in the limit of continuous measurement it never leaves. Inside the subspace the system still evolves, under the projected Hamiltonian `PHP`. In the rank-one case `P = ψψ†` this is the quantum Zeno effect, "a watched pot never boils": the probability `|⟨ψ, U(t/n) ψ⟩|^{2n}` of finding the system in `ψ` at every one of `n` checks tends to `1` (eq. (8)).
+As the number of measurements in a fixed time grows, the probability that a quantum system is found in the measured subspace every time tends to `1`; in the limit of continuous measurement it never leaves. (The convergence need not be monotone: for a qubit with `H = σx` at `t = π`, one check finds it back in `|0⟩` with certainty, two checks never.) Inside the subspace the system still evolves, under the projected Hamiltonian `PHP`. In the rank-one case `P = ψψ†` this is the quantum Zeno effect, "a watched pot never boils": the probability `|⟨ψ, U(t/n) ψ⟩|^{2n}` of finding the system in `ψ` at every one of `n` checks tends to `1` (eq. (8)).
 
 This repository proves it in Lean 4 with Mathlib:
 

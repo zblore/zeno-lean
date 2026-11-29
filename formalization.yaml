@@ -266,7 +266,8 @@ review:
     makes it 0); "state" had still been used for arbitrary rho in two places; the general
     product formulas are now described as such, physical for Hermitian H and orthogonal P;
     "every physical statement of Section 3" was narrowed to eqs. (27)-(33); and the opening
-    sentence no longer suggests a finite-n guarantee. The reviews are not published.
+    sentence no longer suggests a finite-n guarantee (nor, after a further check, that survival rises
+    monotonically with n: for the qubit at t = pi it is 1 at n = 1 and 0 at n = 2). The reviews are not published.
 
 alignment:
   namespace: "Zeno"
