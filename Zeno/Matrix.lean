@@ -104,8 +104,8 @@ theorem tendsto_survival (P H : Matrix ι ι ℂ) (hP : P.IsHermitian) (hPP : Is
   exact h
 
 /-- The conjugated matrix `Vₙ ρ Vₙᴴ`, `Vₙ = (P U(t/n) P)ⁿ`, tends to `U_Z(t) ρ U_Z(t)ᴴ` with
-`U_Z(t) = e^{−it PHP}`, when `PρP = ρ`. For a density matrix `ρ` it is the unnormalized state
-after the `n` measurements. -/
+`U_Z(t) = e^{−it PHP}`, when `PρP = ρ`. For a density matrix `ρ`, a Hermitian `H` and an
+orthogonal projection `P` it is the unnormalized state after the `n` measurements. -/
 theorem tendsto_zeno_conj (P H : Matrix ι ι ℂ) (hP : P.IsHermitian) (hPP : IsIdempotentElem P)
     (ρ : Matrix ι ι ℂ) (hρ : P * ρ * P = ρ) (t : ℝ) :
     Tendsto (fun n : ℕ => (P * evol H (t / n) * P) ^ n * ρ * ((P * evol H (t / n) * P) ^ n)ᴴ)
