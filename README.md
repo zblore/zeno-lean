@@ -10,7 +10,7 @@ This repository proves it in Lean 4 with Mathlib:
 
 - as a product formula in any complete normed algebra with a unit of norm `1`, for any idempotent `P`, with an explicit `O(1/n)` bound when `‖P‖ ≤ 1`;
 - for bounded Hamiltonians on a nonzero complex Hilbert space, as Facchi and Pascazio state it in Section 5;
-- for finite-dimensional systems in all the physical forms of Section 3: the Zeno dynamics, the survival probability for pure and mixed states, the state after the measurements, and the quantum Zeno effect itself.
+- for finite-dimensional systems in all the physical forms of Section 3: the Zeno dynamics, the survival probability for pure states and for density matrices, the state after the measurements, and the quantum Zeno effect itself. The mixed-state limits are also proved as plain trace statements for any matrix `ρ` with `PρP = ρ` and `tr ρ = 1`, without positivity; those make no claim about probabilities.
 
 This is the bounded case. The theorem of B. Misra and E. C. G. Sudarshan ("The Zeno's paradox in quantum theory", *J. Math. Phys.* 18 (1977) 756–763) allows unbounded Hamiltonians, and it assumes that the limit exists (Facchi–Pascazio, Section 10). It is not formalized here.
 
@@ -69,6 +69,26 @@ theorem Zeno.tendsto_zeno_state (P H : Matrix ι ι ℂ) (hP : P.IsHermitian)
           ((P * evol H (t / n) * P) ^ n * ρ * ((P * evol H (t / n) * P) ^ n)ᴴ))
       atTop (𝓝 (evol (P * H * P) t * ρ * (evol (P * H * P) t)ᴴ))
 
+theorem Zeno.tendsto_survival_density (P H : Matrix ι ι ℂ) (hP : P.IsHermitian)
+    (hPP : IsIdempotentElem P) (hH : H.IsHermitian) (ρ : Matrix ι ι ℂ) (hρ0 : ρ.PosSemidef)
+    (hρ : P * ρ * P = ρ) (htr : ρ.trace = 1) (t : ℝ) :
+    (∀ n : ℕ, 0 ≤ ((P * evol H (t / n) * P) ^ n * ρ * ((P * evol H (t / n) * P) ^ n)ᴴ).trace ∧
+        ((P * evol H (t / n) * P) ^ n * ρ * ((P * evol H (t / n) * P) ^ n)ᴴ).trace ≤ 1) ∧
+      Tendsto (fun n : ℕ =>
+          ((P * evol H (t / n) * P) ^ n * ρ * ((P * evol H (t / n) * P) ^ n)ᴴ).trace)
+        atTop (𝓝 1)
+
+theorem Zeno.tendsto_zeno_state_density (P H : Matrix ι ι ℂ) (hP : P.IsHermitian)
+    (hPP : IsIdempotentElem P) (hH : H.IsHermitian) (ρ : Matrix ι ι ℂ) (hρ0 : ρ.PosSemidef)
+    (hρ : P * ρ * P = ρ) (htr : ρ.trace = 1) (t : ℝ) :
+    (∀ n : ℕ, ((P * evol H (t / n) * P) ^ n * ρ * ((P * evol H (t / n) * P) ^ n)ᴴ).PosSemidef) ∧
+      (evol (P * H * P) t * ρ * (evol (P * H * P) t)ᴴ).PosSemidef ∧
+      (evol (P * H * P) t * ρ * (evol (P * H * P) t)ᴴ).trace = 1 ∧
+      Tendsto (fun n : ℕ =>
+          ((P * evol H (t / n) * P) ^ n * ρ * ((P * evol H (t / n) * P) ^ n)ᴴ).trace⁻¹ •
+            ((P * evol H (t / n) * P) ^ n * ρ * ((P * evol H (t / n) * P) ^ n)ᴴ))
+        atTop (𝓝 (evol (P * H * P) t * ρ * (evol (P * H * P) t)ᴴ))
+
 theorem Zeno.quantum_zeno (H : Matrix ι ι ℂ) (hH : H.IsHermitian) (ψ : ι → ℂ)
     (hψ : ∑ i, ‖ψ i‖ ^ 2 = 1) (t : ℝ) :
     Tendsto (fun n : ℕ => ‖star ψ ⬝ᵥ (evol H (t / n) *ᵥ ψ)‖ ^ (2 * n)) atTop (𝓝 1)
@@ -79,12 +99,13 @@ theorem Zeno.quantum_zeno (H : Matrix ι ι ℂ) (hH : H.IsHermitian) (ψ : ι �
 - `norm_zeno_operator_sub_le` and `tendsto_zeno_operator` are Section 5 as stated, for bounded operators on a Hilbert space, from the two theorems above. An orthogonal projection has norm at most `1`.
 - `zeno_dynamics` is eqs. (29)–(31), for any idempotent matrix `P` and any matrix `H`. Matrices carry Mathlib's usual topology; no matrix norm appears in the statement.
 - `tendsto_survival` is eqs. (28) and (33) for a pure state: `‖Vₙ ψ‖²` is the probability that a state `ψ` in the range of the orthogonal projection `P` is found there at all `n` measurements, and it tends to `1`.
-- `tendsto_survival_mixed` is eqs. (28) and (33) for any `ρ` with `PρP = ρ` and `tr ρ = 1`, in particular a density matrix supported in the range of `P`. `tendsto_zeno_state` is eqs. (27) and (32): the normalized state after the `n` measurements tends to `U_Z(t) ρ U_Z(t)ᴴ`, `U_Z(t) = e^{−it PHP}`.
+- `tendsto_survival_mixed` and `tendsto_zeno_state` are the plain trace forms of eqs. (28), (33), (27) and (32). They hold for any matrix `ρ` with `PρP = ρ` and `tr ρ = 1`, positive or not: `tr(Vₙ ρ Vₙᴴ)` tends to `1`, and `Vₙ ρ Vₙᴴ / tr(Vₙ ρ Vₙᴴ)` tends to `U_Z(t) ρ U_Z(t)ᴴ`, `U_Z(t) = e^{−it PHP}`. Without positivity the trace is only a complex number, not a probability: for `P = diag(1, 1, 0)`, `ρ = diag(2, −1, 0)` and a Hamiltonian coupling only levels `0` and `2`, at `n = 1` and `t = π/2` it is `−1`. So these two make no physical claim on their own.
+- `tendsto_survival_density` and `tendsto_zeno_state_density` are the physical statements, for a density matrix `ρ` (`ρ.PosSemidef`, `PρP = ρ`, `tr ρ = 1`). Then `tr(Vₙ ρ Vₙᴴ)` is the probability that the system is found in the range of `P` at all `n` measurements. The theorem proves it is a real number in `[0, 1]` for every `n` (for a complex `z`, `0 ≤ z` and `z ≤ 1` in Mathlib's `ComplexOrder` say that `z` is real and in that interval) and that it tends to `1`. Each unnormalized state `Vₙ ρ Vₙᴴ` is positive semidefinite, the limit `U_Z(t) ρ U_Z(t)ᴴ` is a density matrix, and the normalized state tends to it.
 - `quantum_zeno` is eq. (8): the probability that `ψ` survives `n` checks tends to `1`.
 
 ## Why it is of interest
 
-The quantum Zeno effect is a named, classical result of quantum theory, from Misra and Sudarshan (1977), and Zeno dynamics is the basis of Zeno-based quantum control. As far as I could find (see Related work), it has no earlier machine-checked proof in general form. The mathematics of the bounded case is elementary (Facchi and Pascazio call it "very easy"), and the `O(1/n)` rate is known; what this entry adds is a complete, checked statement of the bounded theory: the product formula for any idempotent, so also for the non-orthogonal spectral projections that arise for general quantum operations; the operator form on Hilbert space with an explicit rate; and every physical statement of Facchi and Pascazio's Section 3, for pure and mixed states.
+The quantum Zeno effect is a named, classical result of quantum theory, from Misra and Sudarshan (1977), and Zeno dynamics is the basis of Zeno-based quantum control. As far as I could find (see Related work), it has no earlier machine-checked proof in general form. The mathematics of the bounded case is elementary (Facchi and Pascazio call it "very easy"), and the `O(1/n)` rate is known; what this entry adds is a complete, checked statement of the bounded theory: the product formula for any idempotent, so also for the non-orthogonal spectral projections that arise for general quantum operations; the operator form on Hilbert space with an explicit rate; and every physical statement of Facchi and Pascazio's Section 3, for pure states and density matrices.
 
 ## The proof
 
@@ -95,12 +116,13 @@ The quantum Zeno effect is a named, classical result of quantum theory, from Mis
 5. **The bound.** When `‖P‖ ≤ 1`, every step factor has norm at most `e^{‖A‖/n}`, and the telescoping gives `n · e^{‖A‖(n−1)/n} · 2(‖A‖/n)² e^{‖A‖/n} = 2‖A‖² e^{‖A‖}/n`.
 6. **Operators** (`Zeno/Operator.lean`). In `E →L[ℂ] E`, `‖P‖² = ‖P*P‖ = ‖P‖` for an orthogonal projection, so `‖P‖ ≤ 1`; then steps 2–5 with `A = −itH`.
 7. **Matrices** (`Zeno/Matrix.lean`). `zeno_limit` with `A = −itH`, using Mathlib's L∞ operator norm on matrices. The norm only enters the proof; it induces the usual topology.
-8. **Survival and the state.** The limit vector is `e^{−it PHP} ψ`, because `Pψ = ψ`, and the limit state is `e^{−it PHP} ρ e^{it PHP}`, because `PρP = ρ` and `P` is Hermitian. `PHP` is Hermitian, so `e^{−it PHP}` is unitary and the limit probability is `1`. Then continuity, and division by a trace that tends to `1`.
-9. **The Zeno effect.** Take `P = ψψ†`. Then `(P U P)ⁿ ψ = ⟨ψ, Uψ⟩ⁿ ψ`, so the probability in step 8 is `|⟨ψ, U(t/n) ψ⟩|^{2n}`.
+8. **Survival and the state.** The limit vector is `e^{−it PHP} ψ`, because `Pψ = ψ`, and the limit state is `e^{−it PHP} ρ e^{it PHP}`, because `PρP = ρ` and `P` is Hermitian. `PHP` is Hermitian, so `e^{−it PHP}` is unitary and the limit trace is `1`. Then continuity, and division by a trace that tends to `1`.
+9. **Density matrices** (`Zeno/Density.lean`). Write `ρ = ∑ₖ vₖ vₖᴴ`. Then `tr(Vₙ ρ Vₙᴴ) = ∑ₖ ‖Vₙ vₖ‖²`. An orthogonal projection does not increase the norm and `U(s)` preserves it, so this lies between `0` and `∑ₖ ‖vₖ‖² = tr ρ = 1`. Conjugation keeps a matrix positive semidefinite.
+10. **The Zeno effect.** Take `P = ψψ†`. Then `(P U P)ⁿ ψ = ⟨ψ, Uψ⟩ⁿ ψ`, so the survival probability `‖Vₙ ψ‖²` of step 8 is `|⟨ψ, U(t/n) ψ⟩|^{2n}`.
 
 ## Checks
 
-- **Axioms.** `audit/Axioms.lean` uses `#guard_msgs` to require that all nine theorems use only `propext`, `Classical.choice` and `Quot.sound`.
+- **Axioms.** `audit/Axioms.lean` uses `#guard_msgs` to require that all eleven theorems use only `propext`, `Classical.choice` and `Quot.sound`.
 - **Options.** `Zeno/Basic.lean` raises `maxHeartbeats` to 800000 for the two exponential-series bounds copied from lie-trotter-lean (they time out without it). `Zeno/Matrix.lean` sets `backward.isDefEq.respectTransparency false` for `zeno_dynamics`, as Mathlib's own matrix-exponential file does for the same use of the scoped matrix norm. Neither changes what the kernel checks.
 - **Controls.** `audit/Control.lean`:
   - direct computations of the definition, not through the theorems:
@@ -110,18 +132,20 @@ The quantum Zeno effect is a named, classical result of quantum theory, from Mis
   - instances of the theorems:
     - the qubit's survival probability with `n` checks, `cos²ⁿ(t/n)`, tends to `1` (eq. (11)), by `quantum_zeno`;
     - `!![1, 1; 0, 0]` is an idempotent that is not Hermitian; with `H = σx` its corner `PHP` is `P` itself, and `zeno_dynamics` gives the limit `e^{−itP} P`;
-    - for the three-level system the limit at `t = π/2` is not `P`, so the system is not frozen inside the range of `P`; and `tendsto_survival_mixed` applies to the mixed state `diag(1/2, 1/2, 0)`.
+    - for the three-level system the limit at `t = π/2` is not `P`, so the system is not frozen inside the range of `P`; and `tendsto_survival_mixed` applies to the mixed state `diag(1/2, 1/2, 0)`;
+    - that state is a density matrix, so `tendsto_survival_density` applies too: its survival probability is a real number in `[0, 1]` for every `n`;
+    - `diag(2, −1, 0)` meets the hypotheses of `tendsto_survival_mixed` but is not positive semidefinite. This is why the probability statements carry `ρ.PosSemidef`.
 
   A canary at the end confirms that the axiom audit catches `sorry`.
 - **CI** rebuilds the library and `Solution` with warnings as errors, runs both audits, checks `formalization.yaml`, and runs `lake comparator`.
 - **Comparator.** `scripts/verify-comparator.sh` runs `lake comparator` in CI, sandboxed on Linux. It checks `Challenge.lean` against the proof and replays the proof through Lean's kernel, nanoda and con-ron.
-  - I have run it locally on Windows, unsandboxed (`--inadvisably-no-sandbox`, with full paths to the nanoda and con-ron binaries in a copy of `comparator.json`), on 28 November 2026, after the review fixes.
-  - It ended "Your solution is okay!", with con-ron (23,960 declarations), nanoda and Lean's kernel all accepting the proof.
+  - I have run it locally on Windows, unsandboxed (`--inadvisably-no-sandbox`, with full paths to the nanoda and con-ron binaries in a copy of `comparator.json`), on 29 November 2026, on this version.
+  - It ended "Your solution is okay!", with con-ron (34,442 declarations), nanoda and Lean's kernel all accepting the proof.
   - An unsandboxed run is not the trusted check. Palomar's own sandboxed run is authoritative; CI repeats it as an extra check.
 
 ## Scope
 
-Covered: bounded generators in any complete normed algebra over `ℝ` with a unit of norm `1` (so every unital complex Banach algebra whose unit has norm `1`, including the bounded operators on any nonzero Hilbert space); any idempotent `P`; an explicit bound when `‖P‖ ≤ 1`; bounded Hamiltonians and orthogonal projections on a nonzero complex Hilbert space; finite-dimensional systems with Hermitian Hamiltonians, pure and mixed states, and selective projective measurements.
+Covered: bounded generators in any complete normed algebra over `ℝ` with a unit of norm `1` (so every unital complex Banach algebra whose unit has norm `1`, including the bounded operators on any nonzero Hilbert space); any idempotent `P`; an explicit bound when `‖P‖ ≤ 1`; bounded Hamiltonians and orthogonal projections on a nonzero complex Hilbert space; finite-dimensional systems with Hermitian Hamiltonians, pure states and density matrices (and the plain trace limits for any `ρ` with `PρP = ρ` and `tr ρ = 1`), and selective projective measurements.
 
 Not covered: unbounded Hamiltonians and the Misra–Sudarshan theorem; non-selective measurements; open systems and general quantum operations; the inverse Zeno effect; sharp constants in the bound; the survival probability and limit state on infinite-dimensional Hilbert spaces (only the operator limit is stated there).
 
@@ -145,12 +169,13 @@ Not covered: unbounded Hamiltonians and the Misra–Sudarshan theorem; non-selec
 
 ## Files
 
-- `Challenge.lean` states the nine theorems, ending in `sorry`. It imports only Mathlib, and a plain `lake build` prints its nine `sorry` warnings, as expected.
+- `Challenge.lean` states the eleven theorems, ending in `sorry`. It imports only Mathlib, and a plain `lake build` prints its eleven `sorry` warnings, as expected.
 - `Zeno/Defs.lean`: the definition of `evol`, as in `Challenge.lean`, with the same imports.
 - `Zeno/Basic.lean`: exponential bounds and telescoping.
 - `Zeno/Limit.lean`: `zeno_limit` and `norm_zeno_sub_le`.
 - `Zeno/Operator.lean`: `norm_zeno_operator_sub_le` and `tendsto_zeno_operator`.
-- `Zeno/Matrix.lean`: `zeno_dynamics`, `tendsto_survival`, `tendsto_survival_mixed`, `tendsto_zeno_state` and `quantum_zeno`. `Solution.lean` re-exports all nine.
+- `Zeno/Matrix.lean`: `zeno_dynamics`, `tendsto_survival`, `tendsto_survival_mixed`, `tendsto_zeno_state` and `quantum_zeno`.
+- `Zeno/Density.lean`: `tendsto_survival_density` and `tendsto_zeno_state_density`. `Solution.lean` re-exports all eleven.
 
 ## Building
 
@@ -167,7 +192,7 @@ ruby scripts/validate-formalization.rb
 
 ## How it was made
 
-I drafted the Lean with Claude Code. Two AI models reviewed it before submission (see `formalization.yaml`).
+I drafted the Lean with Claude Code. Two AI models reviewed an earlier commit before submission; `formalization.yaml` lists what changed afterwards.
 
 ## Licence
 

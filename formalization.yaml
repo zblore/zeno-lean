@@ -13,10 +13,12 @@ project:
     2 (|t| norm(H))^2 e^(|t| norm(H)) / n (Facchi and Pascazio, Section 5). For complex matrices,
     with U(s) = exp(-isH) and V_n = (P U(t/n) P)^n: V_n -> exp(-it PHP) P for any idempotent P;
     for an orthogonal projection P and a Hermitian H, a unit vector psi with P psi = psi is found
-    in the range of P at all n measurements with probability norm(V_n psi)^2 -> 1, a state rho
-    with P rho P = rho and trace 1 with probability tr(V_n rho V_n^H) -> 1, and the normalized
-    state V_n rho V_n^H / tr(V_n rho V_n^H) tends to exp(-it PHP) rho exp(it PHP); and the quantum
-    Zeno effect |<psi, U(t/n) psi>|^(2n) -> 1. The proof compares X = P exp(A/n) P with
+    in the range of P at all n measurements with probability norm(V_n psi)^2 -> 1; for any matrix
+    rho with P rho P = rho and trace 1, positive or not, tr(V_n rho V_n^H) -> 1 and
+    V_n rho V_n^H / tr(V_n rho V_n^H) -> exp(-it PHP) rho exp(it PHP), as plain trace statements;
+    for a density matrix rho (positive semidefinite) tr(V_n rho V_n^H) is the survival
+    probability, proved to be a real number in [0, 1] for every n, each V_n rho V_n^H is positive
+    semidefinite, and the limit state is a density matrix; and the quantum Zeno effect |<psi, U(t/n) psi>|^(2n) -> 1. The proof compares X = P exp(A/n) P with
     Y = P exp(B/n) P = exp(B/n) P for B = PAP: the first-order terms cancel, the one-step
     difference is O(1/n^2), the powers X^k (k <= n) stay bounded for any idempotent because
     X^(k+1) = P (1 + (exp(A/n) - 1) P)^(k+1), and telescoping gives O(1/n). Controls compute the
@@ -169,8 +171,9 @@ status:
     nonzero Hilbert space), any idempotent P, and an explicit bound when norm(P) <= 1; bounded
     Hamiltonians and orthogonal projections on a nonzero complex Hilbert space, with the bound;
     for complex matrices, Zeno dynamics for any idempotent and any H, and, for an orthogonal
-    projection and a Hermitian H, survival for unit vectors and for states rho = P rho P of
-    trace 1, the limit state, and the quantum Zeno effect. Not covered: unbounded Hamiltonians
+    projection and a Hermitian H, survival for unit vectors and for density matrices
+    rho = P rho P, the limit state, the plain trace limits for any rho = P rho P of trace 1, and
+    the quantum Zeno effect. Not covered: unbounded Hamiltonians
     and the Misra-Sudarshan theorem; non-selective measurements; open systems and general quantum
     operations; the inverse Zeno effect; sharp constants; survival probabilities and limit states
     in infinite dimensions (only the operator limit is stated there).
@@ -187,9 +190,9 @@ automation:
       models: ["Claude Opus 5.5"]
       framework: "Claude Code"
   notes: >-
-    I drafted the Lean with Claude Code, on 28 November 2026. I chose the theorem and the
+    I drafted the Lean with Claude Code, on 28 and 29 November 2026. I chose the theorem and the
     statements (any Banach algebra with a unit of norm 1, any idempotent, the bound, the operator
-    form, and the physical forms for pure and mixed states), and I checked the result.
+    form, and the physical forms for pure states and density matrices), and I checked the result.
 
 fidelity:
   divergences: >-
@@ -201,11 +204,16 @@ fidelity:
     (IsStarProjection) and H any bounded operator, on a nonzero complex Hilbert space; there only
     the operator limit, not the survival probability, is stated. In finite dimensions a pure state
     is a unit vector psi : iota -> C, with the norm written out as the sum of |psi i|^2, and
-    <psi, v> is star psi . v; a mixed state is any rho with P rho P = rho and trace 1 (positivity
-    is not needed, so density matrices supported in the range of P are a special case). The
+    <psi, v> is star psi . v. A mixed state is a density matrix rho: positive semidefinite
+    (Matrix.PosSemidef, with Mathlib's ComplexOrder on C), P rho P = rho and trace 1.
+    tendsto_survival_mixed and tendsto_zeno_state drop positivity and are plain trace statements
+    about any rho with P rho P = rho and trace 1; without positivity tr(V_n rho V_n^H) is not a
+    probability (for rho = diag(2, -1, 0) it can be -1), so they make no physical claim.
+    tendsto_survival_density and tendsto_zeno_state_density are the physical statements. The
     probability of finding the state in the range of P at all n measurements is
-    norm((P U(t/n) P)^n psi)^2, respectively tr(V_n rho V_n^H), the selective-measurement survival
-    probability p_N(t) of their eq. (28). Matrices carry Mathlib's usual product topology; the
+    norm((P U(t/n) P)^n psi)^2 for a pure state, respectively tr(V_n rho V_n^H) for a density
+    matrix, the selective-measurement survival probability p_N(t) of their eq. (28). Matrices
+    carry Mathlib's usual product topology; the
     L-infinity operator norm is used only inside the proof. The explicit bound in
     norm_zeno_sub_le is not in Facchi and Pascazio, who state uniform convergence on compact t
     intervals; it implies that uniformity.
@@ -222,7 +230,7 @@ review:
     exponential-series bounds in Zeno/Basic.lean (copied from lie-trotter-lean, needed), and
     backward.isDefEq.respectTransparency false for zeno_dynamics in Zeno/Matrix.lean (as in
     Mathlib's MatrixExponential.lean; elaboration only). audit/Axioms.lean enforces with
-    #guard_msgs that all nine theorems use only propext, Classical.choice and Quot.sound.
+    #guard_msgs that all eleven theorems use only propext, Classical.choice and Quot.sound.
     audit/Control.lean computes the definition directly, without the theorems: evol of a
     diagonal Hamiltonian is the diagonal matrix of phases exp(-is E_i), which fixes the sign
     convention; for H = sigma_x and psi = |0>, <psi, U(s) psi> = cos s, so one check at t = pi/2
@@ -230,8 +238,9 @@ review:
     to levels 1 and 2 ([H, P] != 0), the Zeno limit takes level 0 to level 1 with amplitude
     -i sin t and never to level 2. It also shows that the qubit's survival probability
     cos(t/n)^(2n) tends to 1, that the non-orthogonal idempotent [[1, 1], [0, 0]] is covered, that
-    the three-level limit at t = pi/2 is not P, and that the mixed-state theorem applies to
-    diag(1/2, 1/2, 0). Lake's comparator was run locally on Windows, unsandboxed
+    the three-level limit at t = pi/2 is not P, that the mixed-state theorems apply to
+    diag(1/2, 1/2, 0), a density matrix, and that diag(2, -1, 0) meets the hypotheses of
+    tendsto_survival_mixed but is not positive semidefinite. Lake's comparator was run locally on Windows, unsandboxed
     (--inadvisably-no-sandbox, with explicit paths to the nanoda and con-ron binaries): the
     statements match and con-ron, nanoda and Lean's kernel accept the proof. An unsandboxed run
     is not the trusted check; Palomar's own sandboxed run is authoritative, and CI repeats it as
@@ -243,7 +252,12 @@ review:
     scope wording now says the unit has norm 1; the mixed-state survival, the limit state and
     the Section 5 operator form were added; the closer literature (Möbus-Wolf, Becker-Datta-
     Salzmann, Burgarth et al. 2020) is cited; a three-level control with [H, P] != 0 was added;
-    and wording fixes. Those fixes were not reviewed again. The reviews are not published.
+    and wording fixes. Those fixes were not reviewed again. A first Palomar submission, of commit
+    61becba, was withdrawn on 29 November 2026 after Palomar's automated review found that the
+    prose called tr(V_n rho V_n^H) a probability, and the limit a state, for every rho with
+    P rho P = rho and trace 1, although the Lean assumed no positivity. This version separates
+    the plain trace statements from the physical ones and adds tendsto_survival_density and
+    tendsto_zeno_state_density, for density matrices. The reviews are not published.
 
 alignment:
   namespace: "Zeno"
@@ -272,12 +286,20 @@ alignment:
       lean: "Zeno.tendsto_survival"
       module: "Solution"
       status: "proved"
-    - source: "The probability of remaining in the range of P tends to Tr[rho_0 P] = 1 (Facchi-Pascazio eqs. (28), (33)), for a state rho_0 = P rho_0 P"
+    - source: "Plain trace form of Facchi-Pascazio eqs. (28), (33): Tr[V_N rho_0 V_N^dagger] -> Tr[rho_0 P] = 1 for any matrix rho_0 = P rho_0 P of trace 1, positive or not (not a probability without positivity)"
       lean: "Zeno.tendsto_survival_mixed"
       module: "Solution"
       status: "proved"
-    - source: "The state after the measurements tends to U_Z(t) rho_0 U_Z(t)^dagger (Facchi-Pascazio eqs. (27), (32))"
+    - source: "Plain trace form of Facchi-Pascazio eqs. (27), (32): V_N rho_0 V_N^dagger / Tr[V_N rho_0 V_N^dagger] -> U_Z(t) rho_0 U_Z(t)^dagger for any matrix rho_0 = P rho_0 P of trace 1, positive or not"
       lean: "Zeno.tendsto_zeno_state"
+      module: "Solution"
+      status: "proved"
+    - source: "The probability p_N(t) of remaining in the range of P is in [0, 1] and tends to 1 (Facchi-Pascazio eqs. (28), (33)), for a density matrix rho_0 = P rho_0 P"
+      lean: "Zeno.tendsto_survival_density"
+      module: "Solution"
+      status: "proved"
+    - source: "The state after the measurements is positive semidefinite and tends to the density matrix U_Z(t) rho_0 U_Z(t)^dagger (Facchi-Pascazio eqs. (27), (32)), for a density matrix rho_0 = P rho_0 P"
+      lean: "Zeno.tendsto_zeno_state_density"
       module: "Solution"
       status: "proved"
     - source: "The quantum Zeno effect (Facchi-Pascazio eq. (8)): p(t/N)^N -> 1"

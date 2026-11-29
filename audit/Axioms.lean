@@ -46,6 +46,20 @@ info: 'Zeno.tendsto_survival_mixed' depends on axioms:
 #print axioms Zeno.tendsto_zeno_state
 
 /--
+info: 'Zeno.tendsto_survival_density' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms Zeno.tendsto_survival_density
+
+/--
+info: 'Zeno.tendsto_zeno_state_density' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms Zeno.tendsto_zeno_state_density
+
+/--
 info: 'Zeno.norm_zeno_operator_sub_le' depends on axioms:
   [propext, Classical.choice, Quot.sound]
 -/

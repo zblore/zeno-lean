@@ -10,6 +10,7 @@ public import Zeno
 /-!
 # The quantum Zeno effect, proved
 
-The statements of `Challenge.lean`, proved in `Zeno.Limit`, `Zeno.Operator` and `Zeno.Matrix`.
+The statements of `Challenge.lean`, proved in `Zeno.Limit`, `Zeno.Operator`, `Zeno.Matrix` and
+`Zeno.Density`.
 The definition is that of `Zeno.Defs`.
 -/

@@ -17,11 +17,12 @@ Facchi and Pascazio, *J. Phys. A* 41 (2008) 493001, eqs. (27)–(33): for a proj
   `(P U(t/n) P)ⁿ → e^{−it PHP} P`  (`zeno_dynamics`),
 
 and a state `ψ` in the range of `P` is still found there after all `n` measurements with
-probability tending to `1` (`tendsto_survival`). For a state `ρ` with `PρP = ρ` and `tr ρ = 1`
-the probability `tr(Vₙ ρ Vₙᴴ)`, `Vₙ = (P U(t/n) P)ⁿ`, tends to `1` (`tendsto_survival_mixed`,
-eqs. (28) and (33)), and the normalized state tends to `e^{−it PHP} ρ e^{it PHP}`
-(`tendsto_zeno_state`, eqs. (27) and (32)). In the rank-one case `P = ψψ†` this is the quantum
-Zeno effect, eq. (8): `|⟨ψ, U(t/n) ψ⟩|^{2n} → 1` (`quantum_zeno`).
+probability tending to `1` (`tendsto_survival`). For any matrix `ρ` with `PρP = ρ` and
+`tr ρ = 1`, positive or not, the trace `tr(Vₙ ρ Vₙᴴ)`, `Vₙ = (P U(t/n) P)ⁿ`, tends to `1`
+(`tendsto_survival_mixed`, eqs. (28) and (33)), and `Vₙ ρ Vₙᴴ / tr(Vₙ ρ Vₙᴴ)` tends to
+`e^{−it PHP} ρ e^{it PHP}` (`tendsto_zeno_state`, eqs. (27) and (32)). For a density matrix these
+are the survival probability and the state; that is `Zeno.Density`. In the rank-one case
+`P = ψψ†` this is the quantum Zeno effect, eq. (8): `|⟨ψ, U(t/n) ψ⟩|^{2n} → 1` (`quantum_zeno`).
 
 `zeno_dynamics` is `zeno_limit` with `A = −itH`, in `Matrix ι ι ℂ` normed by the `L∞` operator
 norm. The norm is only a tool here: it induces the usual topology on matrices, and the statement
@@ -118,10 +119,11 @@ theorem tendsto_zeno_conj (P H : Matrix ι ι ℂ) (hP : P.IsHermitian) (hPP : I
   rw [hlim] at h
   exact h
 
-/-- **Survival for a mixed state** (Facchi–Pascazio eqs. (28) and (33)): for a state `ρ` with
-`PρP = ρ` and `tr ρ = 1` (for example a density matrix supported in the range of `P`), the
-probability `tr(Vₙ ρ Vₙᴴ)` of finding the system in the range of `P` at all `n` measurements
-tends to `tr(ρP) = 1`. -/
+/-- **The survival trace, algebraic form** (Facchi–Pascazio eqs. (28) and (33)): for any matrix
+`ρ` with `PρP = ρ` and `tr ρ = 1`, the trace `tr(Vₙ ρ Vₙᴴ)`, `Vₙ = (P U(t/n) P)ⁿ`, tends to
+`tr(ρP) = 1`. No positivity is assumed, and without it the trace is not a probability: for
+`ρ = diag(2, −1, 0)` it can be `−1`. For a density matrix it is the survival probability; see
+`tendsto_survival_density`. -/
 theorem tendsto_survival_mixed (P H : Matrix ι ι ℂ) (hP : P.IsHermitian)
     (hPP : IsIdempotentElem P) (hH : H.IsHermitian) (ρ : Matrix ι ι ℂ) (hρ : P * ρ * P = ρ)
     (htr : ρ.trace = 1) (t : ℝ) :
@@ -138,9 +140,10 @@ theorem tendsto_survival_mixed (P H : Matrix ι ι ℂ) (hP : P.IsHermitian)
   rw [hlim] at h
   exact h
 
-/-- **The state after Zeno dynamics** (Facchi–Pascazio eq. (32)): the normalized state after the
-`n` measurements, `Vₙ ρ Vₙᴴ / tr(Vₙ ρ Vₙᴴ)` (their eq. (27)), tends to `U_Z(t) ρ U_Z(t)ᴴ` with
-`U_Z(t) = e^{−it PHP}`. -/
+/-- **The normalized limit, algebraic form** (Facchi–Pascazio eqs. (27) and (32)): for any matrix
+`ρ` with `PρP = ρ` and `tr ρ = 1`, `Vₙ ρ Vₙᴴ / tr(Vₙ ρ Vₙᴴ)` tends to `U_Z(t) ρ U_Z(t)ᴴ` with
+`U_Z(t) = e^{−it PHP}`. Without positivity these matrices need not be states. For a density
+matrix they are; see `tendsto_zeno_state_density`. -/
 theorem tendsto_zeno_state (P H : Matrix ι ι ℂ) (hP : P.IsHermitian) (hPP : IsIdempotentElem P)
     (hH : H.IsHermitian) (ρ : Matrix ι ι ℂ) (hρ : P * ρ * P = ρ) (htr : ρ.trace = 1) (t : ℝ) :
     Tendsto (fun n : ℕ =>

@@ -35,6 +35,11 @@ Instances of the theorems:
 * `three_level_zeno`: `(P3 U(t/n) P3)ⁿ → e^{−it K3} P3`; `three_level_not_frozen`: at `t = π/2`
   this limit is not `P3`, so inside the range of `P3` the system still evolves.
 * `three_level_mixed`: `tendsto_survival_mixed` for the mixed state `diag(1/2, 1/2, 0)`.
+* `three_level_density`: that state is a density matrix (`ρ3_posSemidef`), so by
+  `tendsto_survival_density` its survival probability is a real number in `[0, 1]` for every `n`.
+* `ρbad_not_posSemidef`: `diag(2, −1, 0)` meets the hypotheses of `tendsto_survival_mixed`
+  (`ρbad_corner`, `ρbad_trace`) but is not a density matrix. So the algebraic theorems say
+  nothing about probabilities, and the physical ones need `ρ.PosSemidef`.
 
 The canary at the end confirms that the axiom audit catches `sorry`.
 -/
@@ -42,6 +47,7 @@ The canary at the end confirms that the axiom audit catches `sorry`.
 @[expose] public section
 
 open NormedSpace Filter Topology Matrix
+open scoped ComplexOrder
 
 namespace Zeno.Control
 
@@ -261,6 +267,56 @@ theorem three_level_mixed (t : ℝ) :
     norm_num
   exact tendsto_survival_mixed P3 H3 P3_isHermitian hP H3_isHermitian ρ3 hρ htr t
 
+theorem P3_isIdempotentElem : IsIdempotentElem P3 := by
+  rw [IsIdempotentElem]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [P3, Matrix.mul_apply, Fin.sum_univ_three]
+
+theorem ρ3_corner : P3 * ρ3 * P3 = ρ3 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [P3, ρ3, Matrix.mul_apply, Fin.sum_univ_three]
+
+theorem ρ3_trace : ρ3.trace = 1 := by
+  rw [Matrix.trace_fin_three]
+  simp [ρ3]
+  norm_num
+
+/-- `ρ3` is a density matrix. -/
+theorem ρ3_posSemidef : ρ3.PosSemidef := by
+  have h : ρ3 = diagonal ![1 / 2, 1 / 2, 0] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [ρ3]
+  rw [h]
+  refine PosSemidef.diagonal fun i => ?_
+  fin_cases i <;> simp
+
+/-- `tendsto_survival_density` applies to `ρ3`: for every `n` its survival probability is a real
+number in `[0, 1]`. -/
+theorem three_level_density (t : ℝ) (n : ℕ) :
+    0 ≤ ((P3 * evol H3 (t / n) * P3) ^ n * ρ3 * ((P3 * evol H3 (t / n) * P3) ^ n)ᴴ).trace ∧
+      ((P3 * evol H3 (t / n) * P3) ^ n * ρ3 * ((P3 * evol H3 (t / n) * P3) ^ n)ᴴ).trace ≤ 1 :=
+  (tendsto_survival_density P3 H3 P3_isHermitian P3_isIdempotentElem H3_isHermitian ρ3
+    ρ3_posSemidef ρ3_corner ρ3_trace t).1 n
+
+/-- A matrix with `P3 ρ P3 = ρ` and trace `1` that is not a state. -/
+noncomputable def ρbad : Matrix (Fin 3) (Fin 3) ℂ := !![2, 0, 0; 0, -1, 0; 0, 0, 0]
+
+theorem ρbad_corner : P3 * ρbad * P3 = ρbad := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [P3, ρbad, Matrix.mul_apply, Fin.sum_univ_three]
+
+theorem ρbad_trace : ρbad.trace = 1 := by
+  rw [Matrix.trace_fin_three]
+  simp [ρbad]
+  norm_num
+
+/-- `ρbad` is not positive semidefinite: its entry `(1, 1)` is `−1`. -/
+theorem ρbad_not_posSemidef : ¬ ρbad.PosSemidef := by
+  intro h
+  have h11 := h.diag_nonneg (i := 1)
+  simp [ρbad] at h11
+  norm_num [Complex.le_def] at h11
+
 /-! ### The canary, last -/
 
 /-- warning: declaration uses `sorry` -/
@@ -298,6 +354,20 @@ info: 'Zeno.Control.three_level_mixed' depends on axioms: [propext, Classical.ch
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms Zeno.Control.three_level_mixed
+
+/--
+info: 'Zeno.Control.three_level_density' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms Zeno.Control.three_level_density
+
+/--
+info: 'Zeno.Control.ρbad_not_posSemidef' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms Zeno.Control.ρbad_not_posSemidef
 
 /-- info: 'Zeno.Control.canary' depends on axioms: [sorryAx] -/
 #guard_msgs in

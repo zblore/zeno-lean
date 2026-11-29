@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 public import Mathlib.Algebra.Star.StarProjection
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
 # Definitions

@@ -8,6 +8,8 @@
     "Zeno.tendsto_survival",
     "Zeno.tendsto_survival_mixed",
     "Zeno.tendsto_zeno_state",
+    "Zeno.tendsto_survival_density",
+    "Zeno.tendsto_zeno_state_density",
     "Zeno.quantum_zeno",
     "Zeno.norm_zeno_operator_sub_le",
     "Zeno.tendsto_zeno_operator"
